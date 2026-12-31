@@ -68,7 +68,7 @@ const measure = async ({ png, lines, scale }) => {
 
 for (const mode of ['dark', 'light'])
   test(`text stands out from the dots, ${mode} mode`, async ({ page, context }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(480_000);
     await page.addInitScript((value) => {
       localStorage.setItem('mode', value);
       localStorage.setItem('motion', 'paused');

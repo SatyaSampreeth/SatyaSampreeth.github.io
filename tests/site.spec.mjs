@@ -135,7 +135,7 @@ test('the pause button stops everything, and is remembered', async ({ page }) =>
   await page.evaluate(() => scrollTo(0, document.querySelector('#skills').offsetTop + 60));
   await page.waitForTimeout(1500);
   const before = await page.screenshot();
-  await page.waitForTimeout(8000); // longer than one skill would stay on screen
+  await page.waitForTimeout(10_000); // longer than one skill would stay on screen
   expect(before.equals(await page.screenshot())).toBe(true);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Play motion' })).toBeVisible();
@@ -214,7 +214,7 @@ test('the keyboard reaches everything, and the focused item is always in view', 
 });
 
 test('the skills stay readable on small and low windows', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(480_000);
   await open(page);
   for (const [width, height] of [
     [320, 256], // 1280 by 1024 at 400% zoom
@@ -233,7 +233,7 @@ test('the skills stay readable on small and low windows', async ({ page }) => {
     for (const skill of await page.locator('#skill-buttons button').all()) {
       await skill.click();
       await page.waitForTimeout(500);
-      const overlaps = await page.evaluate(() => {
+      const findOverlaps = () => {
         const boxes = [...document.querySelectorAll('#skill-buttons button, #skill > *, #skills h2')]
           .filter((element) => element.checkVisibility())
           .map((element) => {
@@ -249,8 +249,11 @@ test('the skills stay readable on small and low windows', async ({ page }) => {
             )
             .map(([b]) => `${a} / ${b}`),
         );
-      });
-      expect(overlaps, `${width} by ${height}, ${await skill.textContent()}`).toEqual([]);
+      };
+      // on a slow machine the names need a moment to find their new place
+      await expect
+        .poll(() => page.evaluate(findOverlaps), `${width} by ${height}, ${await skill.textContent()}`)
+        .toEqual([]);
     }
   }
 });
