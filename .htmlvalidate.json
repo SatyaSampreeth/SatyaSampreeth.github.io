@@ -1,0 +1,9 @@
+{
+  "extends": ["html-validate:recommended"],
+  "rules": {
+    "long-title": "off",
+    "no-trailing-whitespace": "off",
+    "require-sri": "off",
+    "no-raw-characters": "off"
+  }
+}

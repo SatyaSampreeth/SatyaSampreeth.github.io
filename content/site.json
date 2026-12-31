@@ -1,0 +1,330 @@
+{
+  "site": {
+    "url": "https://satyasampreeth.github.io/",
+    "title": "S Boppudi, DevSecOps Platform Engineer",
+    "description": "I help teams release software safely, from cloud setup to live monitoring. My work, projects, research and how to reach me.",
+    "name": "S Boppudi",
+    "role": "DevSecOps Platform Engineer",
+    "place": "San Antonio, Texas"
+  },
+  "contact": {
+    "email": "bssampreeth11@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/b-sampreeth/",
+    "github": "https://github.com/SatyaSampreeth",
+    "researchgate": "https://www.researchgate.net/profile/Satya-Boppudi",
+    "resume": null,
+    "title": "Let's talk",
+    "text": "Have a cloud, pipeline or platform problem worth making boring? I'd like to hear about it."
+  },
+  "hello": {
+    "greeting": "Hi, I'm",
+    "name": "Satya",
+    "role": "DevSecOps Platform Engineer",
+    "line": "I make pipelines boring, in the best way: secure, repeatable and hard to break.",
+    "next": "My experience"
+  },
+  "summary": {
+    "title": "I help teams release software safely, from cloud setup to live monitoring.",
+    "line": "About 5 years across cloud, infrastructure, pipelines, security and reliability.",
+    "steps": [
+      {
+        "when": "Now",
+        "job": "job-platform",
+        "title": "DevSecOps Platform Engineer",
+        "note": "Enterprise platform team. Shared pipelines and supply chain security.",
+        "pin": "Enterprise platform"
+      },
+      {
+        "when": "Before",
+        "job": "job-payments",
+        "title": "DevOps Engineer",
+        "note": "Payments. Reliability, monitoring and on call.",
+        "pin": "Payments"
+      },
+      {
+        "when": "First",
+        "job": "job-healthcare",
+        "title": "Associate DevOps Engineer",
+        "note": "Healthcare. Cloud migration under HIPAA.",
+        "pin": "Healthcare"
+      }
+    ]
+  },
+  "skills": {
+    "title": "What I do",
+    "line": "Everything between writing the code and keeping it running.",
+    "hint": "It moves on its own. Press any part to stay there.",
+    "list": [
+      {
+        "id": "infrastructure",
+        "name": "Cloud and infrastructure",
+        "line": "I build cloud environments as code, so they can be reviewed, repeated and recovered.",
+        "tools": "AWS, Azure, Kubernetes, Docker, Terraform, CloudFormation"
+      },
+      {
+        "id": "pipelines",
+        "name": "CI/CD pipelines",
+        "line": "I build shared pipeline templates, so teams don't start from zero and one fix reaches everyone.",
+        "tools": "Azure DevOps, GitHub Enterprise, Jenkins, GitLab CI, Helm"
+      },
+      {
+        "id": "security",
+        "name": "DevSecOps and supply chain",
+        "line": "I put security checks inside the pipeline and keep packages in one trusted place.",
+        "tools": "JFrog Artifactory, Snyk, GitHub Advanced Security, SonarQube, Vault"
+      },
+      {
+        "id": "platform",
+        "name": "Platform engineering",
+        "line": "I give teams templates, guides and self-service, so the safe way is also the easy way.",
+        "tools": "Azure API Management, Azure DevOps, ServiceNow"
+      },
+      {
+        "id": "monitoring",
+        "name": "Monitoring and observability",
+        "line": "I turn logs and metrics into early warnings, so problems are found before users find them.",
+        "tools": "Prometheus, Grafana, Splunk, ELK, CloudWatch, Python"
+      },
+      {
+        "id": "reliability",
+        "name": "Reliability (SRE)",
+        "line": "I set clear targets for healthy services, plan for failure and fix what keeps breaking.",
+        "tools": "SLIs and SLOs, blue/green releases, failover, runbooks"
+      }
+    ]
+  },
+  "work": {
+    "title": "My work",
+    "line": "What I've built, fixed and kept running. Pick a skill, or open any project.",
+    "jobs": [
+      {
+        "id": "job-platform",
+        "title": "DevSecOps Platform Engineer",
+        "where": "My current job, on the platform team of a large company",
+        "projects": [
+          {
+            "picture": "conveyor",
+            "title": "Secure software supply chain",
+            "skills": ["security", "pipelines"],
+            "problem": "Software is built from outside packages, and any one of them can be swapped or poisoned.",
+            "did": "I set the plan for moving packages into one trusted place, ran the first trial, and built the pipeline templates teams use.",
+            "tools": "JFrog Artifactory, Azure Artifacts, Azure DevOps"
+          },
+          {
+            "picture": "branches",
+            "title": "Shared pipelines",
+            "skills": ["pipelines", "platform"],
+            "problem": "When every team copies its own pipeline, the same fix has to be made again and again.",
+            "did": "I built reusable templates that build once and move the same build through every environment. Build and test now run in one stage, so security checks come earlier and runs are shorter.",
+            "tools": "Azure DevOps, YAML templates"
+          },
+          {
+            "picture": "ticket",
+            "title": "A record for every change",
+            "skills": ["platform", "security"],
+            "problem": "Audits ask who changed what, and why. Digging that up later is slow.",
+            "did": "With the ServiceNow team, I made every production release open its own change request and close it when the work is done.",
+            "tools": "ServiceNow, Azure DevOps"
+          },
+          {
+            "picture": "portal",
+            "title": "Faster API onboarding",
+            "skills": ["platform"],
+            "problem": "Teams waited a long time between asking for an API and seeing it live.",
+            "did": "I took over the onboarding, made the environments match and added the change request to the flow. The wait is now much shorter.",
+            "tools": "Azure API Management, ServiceNow"
+          },
+          {
+            "picture": "papers",
+            "title": "Guides, training and measuring",
+            "skills": ["platform"],
+            "problem": "Good standards don't help if nobody can find them.",
+            "did": "I write the guides teams use to help themselves, train and mentor engineers, and started measuring how fast and how safely we deliver.",
+            "tools": "Engineering wiki, office hours, DORA metrics"
+          }
+        ]
+      },
+      {
+        "id": "job-payments",
+        "title": "DevOps Engineer",
+        "where": "Payments",
+        "projects": [
+          {
+            "picture": "card",
+            "title": "Keeping payments running",
+            "skills": ["reliability", "monitoring"],
+            "problem": "When a payment service slows down, people notice right away.",
+            "did": "I set targets for healthy services, took my turn on call, led incident reviews and automated the restart of stalled services.",
+            "tools": "Prometheus, Grafana, Splunk, SLIs and SLOs"
+          },
+          {
+            "picture": "monitor",
+            "title": "Catching trouble early",
+            "skills": ["monitoring", "reliability"],
+            "problem": "A strange error is easy to miss in a sea of logs.",
+            "did": "I built a Python job that looks through logs and metrics and flags unusual error spikes before they become incidents.",
+            "tools": "Python, pandas, scikit-learn"
+          },
+          {
+            "picture": "swap",
+            "title": "Safer releases",
+            "skills": ["pipelines", "reliability", "security"],
+            "problem": "Payment systems can't stop for an update.",
+            "did": "I released services with blue/green rollouts. The new version runs beside the old one, and traffic moves over only when it is healthy. Tests and security scans ran on every build.",
+            "tools": "Amazon EKS, Docker, GitLab CI"
+          },
+          {
+            "picture": "racks",
+            "title": "Infrastructure as code",
+            "skills": ["infrastructure"],
+            "problem": "When environments are built by hand, no two are the same.",
+            "did": "I built reusable modules, so development, test and production all match.",
+            "tools": "Terraform, CloudFormation, AWS"
+          }
+        ]
+      },
+      {
+        "id": "job-healthcare",
+        "title": "Associate DevOps Engineer",
+        "where": "Healthcare",
+        "projects": [
+          {
+            "picture": "hospital",
+            "title": "Moving healthcare to the cloud",
+            "skills": ["infrastructure", "reliability"],
+            "problem": "Older healthcare systems are hard to change and hard to recover.",
+            "did": "I helped move them to AWS in containers, and moved the databases with failover, backups and a recovery plan.",
+            "tools": "Amazon EKS, EC2, Amazon RDS, PostgreSQL"
+          },
+          {
+            "picture": "lock",
+            "title": "Protecting patient data",
+            "skills": ["security", "infrastructure"],
+            "problem": "Health data has to stay private, and you have to be able to prove it.",
+            "did": "I put HIPAA security controls in place: threat detection, tight access and safe storage for secrets.",
+            "tools": "GuardDuty, Security Hub, AWS IAM, HashiCorp Vault"
+          },
+          {
+            "picture": "pipe",
+            "title": "No more manual releases",
+            "skills": ["pipelines", "infrastructure"],
+            "problem": "Manual releases are slow, and each one ends up a little different.",
+            "did": "I replaced them with version-controlled pipelines, so every release runs the same way.",
+            "tools": "Jenkins, CloudFormation, Ansible, Python, Bash"
+          }
+        ]
+      }
+    ],
+    "scanner": {
+      "title": "Looks fine to me",
+      "lines": ["image: shop:latest", "password: summer2026", "run_as: root", "public: yes", "logs: off"],
+      "foundTitle": "Five ways in",
+      "found": [
+        "Which version? Nobody knows",
+        "A password anyone can read",
+        "It runs with full power",
+        "It's open to the whole internet",
+        "And nobody would notice"
+      ],
+      "note": "A made-up file. Move the light over it to see what a security check sees."
+    },
+    "exploring": {
+      "label": "What I'm exploring next",
+      "question": "Would you let an AI agent deploy to production on its own?",
+      "answers": [
+        ["Yes", "Then the risky changes go live too, and nobody checked them."],
+        ["No", "Me neither, not on its own. But I'd happily let it find the problem and suggest the fix."],
+        ["It depends", "Same here. Small, safe changes flow. Risky ones wait at the gate until a person says yes."]
+      ]
+    }
+  },
+  "about": {
+    "title": "About me",
+    "story": [
+      "I studied information technology in India and data science in Texas. Since then I've worked in healthcare, payments and enterprise platforms, always on the side that keeps software moving safely.",
+      "I'm also working on a doctorate in computer science, because I want to teach in higher education and stay hands-on."
+    ],
+    "groups": [
+      {
+        "id": "education",
+        "title": "Education and teaching",
+        "rows": [
+          {
+            "picture": "cap",
+            "title": "Doctorate in Computer Science, in progress",
+            "text": "Judson University. My research looks at who is responsible when AI agents help deliver software."
+          },
+          {
+            "picture": "cap",
+            "title": "Master's in Data Science",
+            "text": "University of North Texas.",
+            "facts": [["Also", "Teaching assistant for data science, Python and cloud computing courses."]]
+          },
+          {
+            "picture": "cap",
+            "title": "Bachelor's in Information Technology",
+            "text": "SASTRA University, India.",
+            "facts": [["Also", "Teaching assistant for mathematics and programming courses."]]
+          },
+          {
+            "picture": "cap",
+            "title": "Training engineers at work",
+            "text": "I train and mentor engineers and developers through sessions, office hours and onboarding."
+          }
+        ]
+      },
+      {
+        "id": "research",
+        "title": "Research",
+        "more": ["See all my papers on ResearchGate", "researchgate"],
+        "rows": [
+          {
+            "picture": "papers",
+            "title": "MSMA, a security score from the pipeline",
+            "text": "A way to score how secure a team's software delivery is all the time, from the pipeline itself, instead of in a review now and then.",
+            "facts": [
+              [
+                "Full title",
+                "MSMA: Medallion Security Maturity Architecture. Continuous pipeline-native security scoring as an alternative to periodic assessment."
+              ],
+              ["Authors", "S. Boppudi, D. Yarra, P. Ganta, S. Gowerneni"]
+            ]
+          },
+          {
+            "picture": "papers",
+            "title": "TerraImport, bringing old infrastructure into code",
+            "text": "Patterns for moving infrastructure that already exists into Terraform, at large scale.",
+            "facts": [
+              [
+                "Full title",
+                "TerraImport: Systematic patterns for large-scale brownfield infrastructure-as-code migration."
+              ],
+              ["Authors", "D. Yarra, S. Boppudi, S. Gowerneni, P. Kandepaneni"]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "certificates",
+        "title": "Certificates and awards",
+        "rows": [
+          {
+            "picture": "badge",
+            "title": "AWS Solutions Architect",
+            "text": "Designing systems on AWS that are secure, reliable and sensible on cost."
+          },
+          {
+            "picture": "badge",
+            "title": "Microsoft DevOps Engineer Expert",
+            "text": "Microsoft's expert-level certificate for DevOps on Azure."
+          },
+          {
+            "picture": "badge",
+            "title": "AWS re:Invent All Builders Welcome Grant",
+            "text": "A grant from AWS to attend re:Invent, its yearly conference."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+// Home, Work and About are three views in one file, so the dots can flow from one to the next.
+// The address says what to show:
+//   #work                 a page
+//   #work/security        the Work page with only the projects for one skill
+//   #work/job-payments    a job on the Work page
+//   #about/contact        the contact section of a page
+import { closeMenu, showProgress } from './header.js';
+import { filterProjects, isJob, isSkill, whenFiltered } from './projects.js';
+import { find, findAll, root } from './dom.js';
+
+const PAGES = ['home', 'work', 'about'];
+
+/** What the dots need to know: which page is open, and which scenes it has. */
+export const pages = { open: '', scenes: [] };
+
+const views = findAll('.view');
+const contactLink = find('#contact-link');
+const lastPosition = {}; // where the visitor was, per address, so Back returns there
+let address = '';
+let cameFromClick = true;
+
+const scrollToY = (y, smooth) => {
+  if (!smooth) root.style.scrollBehavior = 'auto';
+  scrollTo(0, y);
+  root.style.scrollBehavior = '';
+};
+
+const openView = (page) => {
+  pages.open = page;
+  views.forEach((view) => (view.hidden = view.dataset.view !== page));
+  findAll('#links [data-page]').forEach((link) =>
+    link.dataset.page === page ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current'),
+  );
+  contactLink.href = `#${page}/contact`;
+  pages.scenes = findAll('.view:not([hidden]) [data-scene]').map((element) => ({
+    element,
+    shape: element.dataset.scene,
+    spot: element.dataset.spot,
+    warmth: Number(element.dataset.warmth),
+  }));
+};
+
+const show = () => {
+  const next = location.hash || '#home';
+  if (next === '#main') return; // the "Skip to content" link
+  const [name, place] = next.slice(1).split('/');
+  const page = PAGES.includes(name) ? name : 'home';
+  const samePage = page === pages.open;
+  const goingBack = !cameFromClick;
+
+  if (address) lastPosition[address] = scrollY;
+  address = next;
+  cameFromClick = false;
+  closeMenu();
+  if (!samePage) openView(page);
+  if (page === 'work' && place !== 'contact') filterProjects(isSkill(place) ? place : '');
+
+  let target = null;
+  if (place === 'contact') target = find('.view:not([hidden]) [data-place="contact"]');
+  else if (page === 'work' && isJob(place)) target = document.getElementById(place);
+
+  const top = target ? target.getBoundingClientRect().top + scrollY : 0;
+  scrollToY(goingBack ? (lastPosition[next] ?? 0) : top, samePage && !goingBack);
+  showProgress();
+};
+
+/** The skill filter on Work changes the address without moving the page. */
+const renameAddress = (next) => {
+  address = next;
+  history.replaceState(null, '', next);
+};
+
+export const startPages = () => {
+  whenFiltered(renameAddress);
+  history.scrollRestoration = 'manual';
+  addEventListener('hashchange', show);
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || link.hash === '#main') return;
+    cameFromClick = true;
+    if (link.hash !== (location.hash || '#home')) return;
+    event.preventDefault(); // same address again: the browser would do nothing, so go there ourselves
+    show();
+  });
+  show();
+};

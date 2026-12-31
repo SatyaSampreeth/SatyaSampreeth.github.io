@@ -1,0 +1,29 @@
+{
+  "name": "satyasampreeth.github.io",
+  "version": "1.0.0",
+  "description": "My portfolio: a static site on GitHub Pages, with its own secure delivery pipeline.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "npm run build && node tools/serve.mjs",
+    "lint": "eslint . && prettier --check . && html-validate dist/*.html",
+    "format": "prettier --write .",
+    "test:content": "node --test tests/content.test.mjs",
+    "test:site": "playwright test",
+    "test": "npm run build && npm run lint && npm run test:content && npm run test:site"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "html-validate": "11.30.0",
+    "prettier": "3.10.3"
+  }
+}

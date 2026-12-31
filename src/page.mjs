@@ -1,0 +1,254 @@
+// Turns the words in content/site.json into the page. Plain functions, no framework.
+
+const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+export const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ESCAPES[c]);
+const e = escape;
+const each = (list, fn) => list.map(fn).join('\n');
+
+const ARROW_DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5.5 13.5 12 20l6.5-6.5"/></svg>';
+const SUN =
+  '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+const MOON =
+  '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2z"/></svg>';
+const MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>';
+
+/** The browser may only load what this site serves itself. No outside scripts, styles, fonts or calls. */
+const CSP = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self'",
+  "font-src 'self'",
+  "manifest-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+
+const head = ({ site, contact }) => {
+  const person = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: site.name,
+    jobTitle: site.role,
+    url: site.url,
+    sameAs: [contact.linkedin, contact.github, contact.researchgate],
+  };
+  return `<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${e(site.title)}</title>
+<meta name="description" content="${e(site.description)}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#070b22">
+<link rel="canonical" href="${e(site.url)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${e(site.url)}">
+<meta property="og:title" content="${e(site.title)}">
+<meta property="og:description" content="${e(site.description)}">
+<meta property="og:image" content="${e(site.url)}images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Portrait of ${e(site.name)} made of dots of light">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles/site.css">
+<script src="scripts/theme.js"></script>
+<script type="module" src="scripts/main.js"></script>
+<script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`;
+};
+
+const header = ({ site, contact }) => `<div id="progress" aria-hidden="true"></div>
+<header id="header"><div class="wrap">
+<a class="brand" href="#home">${e(site.name)}</a>
+<nav id="links" aria-label="Main">
+<a data-page="home" href="#home">Home</a>
+<a data-page="work" href="#work">Work</a>
+<a data-page="about" href="#about">About</a>
+${contact.resume ? `<a href="${e(contact.resume)}" download>Résumé</a>` : ''}
+<a id="contact-link" href="#home/contact">Contact</a>
+</nav>
+<button id="mode" type="button" aria-label="Switch to light mode">${SUN}${MOON}</button>
+<button id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links">${MENU}</button>
+</div></header>`;
+
+/** The same contact section closes every page. */
+const contactSection = ({
+  site,
+  contact,
+}) => `<section class="contact" data-place="contact" data-scene="face" data-spot="faceLeft" data-warmth="1"><div class="wrap"><div class="text">
+<h2>${e(contact.title)}</h2>
+<p>${e(contact.text)}</p>
+<div class="buttons">
+<a class="button main" href="mailto:${e(contact.email)}">Email me</a>
+<a class="button" href="${e(contact.linkedin)}">LinkedIn</a>
+<a class="button" href="${e(contact.github)}">GitHub</a>
+${contact.resume ? `<a class="button" href="${e(contact.resume)}" download>Résumé</a>` : ''}
+</div>
+<p class="mail">${e(contact.email)} <button class="text-link" type="button" data-copy="${e(contact.email)}">Copy</button></p>
+</div></div>
+<p class="place wrap">${e(site.name)}, ${e(site.place)}</p></section>`;
+
+const nextPage = (href, label) =>
+  `<div class="wrap"><a class="next" href="${href}"><span>Next</span> <b>${e(label)}</b></a></div>`;
+
+/** A list of rows that open. Each row has its own picture, drawn in dots beside it. */
+const rows = (id, items) =>
+  each(items, (item, i) => {
+    const open = i === 0;
+    const facts = (item.facts ?? []).map(([label, text]) => `<div><dt>${e(label)}</dt><dd>${e(text)}</dd></div>`);
+    return `<div class="row${open ? ' open' : ''}" data-picture="${item.picture}" data-skills="${(item.skills ?? []).join(' ')}">
+<h3><button type="button" aria-expanded="${open}" aria-controls="${id}-${i}">${e(item.title)}<i aria-hidden="true"></i></button></h3>
+<div class="panel" id="${id}-${i}"><div><div class="slot"></div>
+<div class="panel-text">${item.text ? `<p>${e(item.text)}</p>` : ''}${facts.length ? `<dl>${facts.join('')}</dl>` : ''}</div>
+</div></div></div>`;
+  });
+
+const group = ({
+  id,
+  title,
+  where,
+  items,
+  more = '',
+}) => `<section class="group" id="${id}" data-scene="picture" data-warmth=".25"><div class="wrap">
+<div><h2>${e(title)}</h2>${where ? `<p class="where">${e(where)}</p>` : ''}
+<div class="rows">${rows(id, items)}</div>${more}</div>
+<div class="rail"><div class="stage"></div></div>
+</div></section>`;
+
+const home = (content) => {
+  const { hello, summary, skills } = content;
+  return `<div class="view" data-view="home">
+<section id="hello" data-scene="face" data-spot="faceRight" data-warmth=".55"><div class="wrap">
+<h1>${e(hello.greeting)}<br>${e(hello.name)}</h1>
+<p class="role">${e(hello.role)}</p>
+<p class="line">${e(hello.line)}</p>
+<button class="down" type="button" data-scroll-to="summary">${e(hello.next)} ${ARROW_DOWN}</button>
+</div></section>
+
+<section id="summary" data-scene="picture" data-picture="steps" data-warmth=".3"><div class="wrap">
+<div><h2>${e(summary.title)}</h2>
+<p class="line">${e(summary.line)}</p>
+<ol class="jobs">${each(
+    summary.steps,
+    (step, i) => `<li><a href="#work/${step.job}" data-step="${summary.steps.length - 1 - i}">
+<span class="when">${e(step.when)}</span><span><b>${e(step.title)}</b><span class="note">${e(step.note)}</span></span></a></li>`,
+  )}</ol>
+<div class="buttons"><a class="button main" href="#work">See my work</a><a class="button" href="#about">More about me</a></div></div>
+<div class="stage"></div></div>
+${each([...summary.steps].reverse(), (step) => `<span class="pin step-pin" aria-hidden="true">${e(step.pin)}</span>`)}
+</section>
+
+<section id="skills" data-scene="loop" data-spot="loop" data-warmth=".45">
+<div class="wrap heading"><div><h2>${e(skills.title)}</h2><p class="line">${e(skills.line)}</p><p class="hint">${e(skills.hint)}</p></div>
+<div id="skill"><h3 id="skill-name">${e(skills.list[0].name)}</h3><p id="skill-line">${e(skills.list[0].line)}</p><p id="skill-tools">${e(skills.list[0].tools)}</p><a class="text-link" id="skill-link" href="#work/${skills.list[0].id}">See this in my work</a></div></div>
+<div class="wrap"><div id="skill-buttons" role="group" aria-label="My skills. Press one to read about it.">${each(
+    skills.list,
+    (skill, i) =>
+      `<button type="button" data-skill="${skill.id}" data-line="${e(skill.line)}" data-tools="${e(skill.tools)}" aria-pressed="${i === 0}">${e(skill.name)}</button>`,
+  )}</div></div></section>
+
+${contactSection(content)}
+</div>`;
+};
+
+const work = (content) => {
+  const { work: w, skills } = content;
+  const { scanner, exploring } = w;
+  const list = (lines) => `<ul>${lines.map((line) => `<li>${e(line)}</li>`).join('')}</ul>`;
+  const last = exploring.answers.length - 1;
+  return `<div class="view" data-view="work">
+<div class="page-head"><div class="wrap"><h1>${e(w.title)}</h1><p>${e(w.line)}</p>
+<div id="filters" role="group" aria-label="Show projects by skill"><button class="button" type="button" data-filter="" aria-pressed="true">All projects</button>
+${each(skills.list, (skill) => `<button class="button" type="button" data-filter="${skill.id}" aria-pressed="false">${e(skill.name)}</button>`)}</div>
+<p class="sr-only" id="filter-status" role="status"></p></div></div>
+
+${each(w.jobs, (job) =>
+  group({
+    ...job,
+    items: job.projects.map((p) => ({
+      ...p,
+      facts: [
+        ['The problem', p.problem],
+        ['What I did', p.did],
+        ['Tools', p.tools],
+      ],
+    })),
+  }),
+)}
+
+<section id="scanner" data-scene="stars" data-warmth=".2"><div class="wrap">
+<div id="beam"><div class="layer plain"><strong>${e(scanner.title)}</strong>${list(scanner.lines)}</div>
+<div id="lens" aria-hidden="true"></div>
+<div class="layer found"><strong>${e(scanner.foundTitle)}</strong>${list(scanner.found)}</div></div>
+<div class="foot"><button class="button" id="scan-all" type="button" aria-pressed="false">Scan everything</button><span>${e(scanner.note)}</span></div>
+</div></section>
+
+<section id="exploring" data-scene="stream" data-spot="stream" data-warmth=".7"><div class="wrap">
+<p class="label">${e(exploring.label)}</p><h2>${e(exploring.question)}</h2>
+<div class="buttons" role="group" aria-label="Your answer">${each(
+    exploring.answers,
+    ([label, reply], i) =>
+      `<button class="button" type="button" data-answer="${i}" data-reply="${e(reply)}" aria-pressed="${i === last}">${e(label)}</button>`,
+  )}</div>
+<p id="reply" aria-live="polite">${e(exploring.answers[last][1])}</p>
+</div></section>
+${nextPage('#about', 'About me')}
+${contactSection(content)}
+</div>`;
+};
+
+const about = (content) => {
+  const { about: a, contact } = content;
+  return `<div class="view" data-view="about">
+<section id="story" data-scene="globe" data-spot="globe" data-warmth=".5"><div class="wrap"><div class="text"><h1>${e(a.title)}</h1>${each(a.story, (p) => `<p>${e(p)}</p>`)}</div></div>
+<span class="pin" id="pin-india" aria-hidden="true">India</span><span class="pin" id="pin-texas" aria-hidden="true">Texas</span></section>
+${each(a.groups, ({ id, title, rows: items, more }) =>
+  group({
+    id,
+    title,
+    items,
+    more: more ? `<a class="text-link more" href="${e(contact[more[1]])}">${e(more[0])}</a>` : '',
+  }),
+)}
+${nextPage('#work', 'My work')}
+${contactSection(content)}
+</div>`;
+};
+
+export const renderPage = (content) => `<!DOCTYPE html>
+<html lang="en" data-mode="dark" class="no-dots">
+<head>
+${head(content)}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="sky" aria-hidden="true"></canvas>
+${header(content)}
+<main id="main" tabindex="-1">
+${home(content)}
+${work(content)}
+${about(content)}
+</main>
+</body>
+</html>
+`;
+
+export const renderNotFound = ({ site }) => `<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found, ${e(site.name)}</title>
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles/site.css">
+<script src="/scripts/theme.js"></script>
+</head>
+<body>
+<main class="not-found wrap"><h1>This page doesn't exist</h1><p>The link may be old or mistyped.</p><a class="button main" href="/">Go to the home page</a></main>
+</body>
+</html>
+`;

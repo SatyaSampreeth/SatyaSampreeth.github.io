@@ -1,0 +1,5 @@
+dist/
+package-lock.json
+src/scripts/dots/land-mask.js
+test-results/
+playwright-report/
