@@ -19,7 +19,7 @@ const siteTitle = document.title;
 const siteName = find('.brand').textContent;
 const lastPosition = {}; // where the visitor was, per address, so Back returns there
 let address = '';
-let cameFromClick = true;
+let clicked = ''; // the address of the link just pressed. Any other change is Back or Forward
 let started = false;
 
 const scrollToY = (y, smooth) => {
@@ -56,11 +56,11 @@ const show = () => {
   const [name, place] = next.slice(1).split('/');
   const page = PAGES.includes(name) ? name : 'home';
   const samePage = page === pages.open;
-  const goingBack = !cameFromClick;
+  const goingBack = started && next !== clicked;
 
   if (address) lastPosition[address] = scrollY;
   address = next;
-  cameFromClick = false;
+  if (!goingBack) clicked = '';
   closeMenu();
   if (!samePage) openView(page);
   if (page === 'work' && place !== 'contact') filterProjects(isSkill(place) ? place : '');
@@ -94,7 +94,7 @@ export const startPages = () => {
       focusOn(find('.view:not([hidden]) h1'));
       return;
     }
-    cameFromClick = true;
+    clicked = link.hash;
     if (link.hash !== (location.hash || '#home')) return;
     event.preventDefault(); // same address again: the browser would do nothing, so go there ourselves
     show();

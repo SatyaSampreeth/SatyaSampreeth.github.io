@@ -105,14 +105,16 @@ const run = () => {
   const loop = { x: 0, y: 0, size: 1 };
   const heading = find('#skills .heading');
   const highContrast = matchMedia('(forced-colors: active)'); // Windows hides the picture then
+  let tallest = 0; // the words change with each skill, so leave room for the longest seen so far
   const fitLoop = () => {
     root.classList.remove('plain-skills');
-    const wordsEnd = parseFloat(getComputedStyle(heading).top) + heading.offsetHeight;
+    tallest = Math.max(tallest, heading.offsetHeight);
+    const wordsEnd = parseFloat(getComputedStyle(heading).top) + tallest;
     const room = ((screen.height - wordsEnd) / screen.height) * 2 * HALF_HEIGHT;
     // how tall the picture is with its names, its largest size, and where its lowest point sits
     const [tall, largest, smallest, low, bottom] = screen.wide
       ? [2.52, 0.8, 0.44, 1.13, -1.364]
-      : [3.95, 0.4, 0.3, 2.18, -1.45];
+      : [4.2, 0.4, 0.282, 2.18, -1.45];
     loop.size = Math.min(largest, room / tall, screen.wide ? (HALF_HEIGHT * screen.width) / screen.height / 3.1 : 1);
     loop.y = bottom + low * loop.size;
     root.classList.toggle('plain-skills', highContrast.matches || room / tall < smallest);
@@ -126,6 +128,7 @@ const run = () => {
     canvas.width = screen.width * screen.density;
     canvas.height = screen.height * screen.density;
     gl.viewport(0, 0, canvas.width, canvas.height);
+    tallest = 0;
     if (pages.open === 'home') fitLoop();
   };
 
@@ -402,6 +405,10 @@ const run = () => {
 
   resize();
   new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(() => {
+    const plain = root.classList.contains('plain-skills');
+    if (pages.open === 'home' && !plain && heading.offsetHeight > tallest) fitLoop();
+  }).observe(heading);
   addEventListener('resize', resize);
   addEventListener('hashchange', resize); // the skills picture can only be measured while Home is open
   document.fonts.ready.then(resize);

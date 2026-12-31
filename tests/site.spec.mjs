@@ -63,6 +63,16 @@ test('Contact goes to the end of the page I am on', { tag: '@everywhere' }, asyn
   }
 });
 
+test('Contact still works when another address change arrives in between', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    addEventListener('click', () => dispatchEvent(new HashChangeEvent('hashchange')), { once: true });
+    document.querySelector('#contact-link').click();
+  });
+  await page.waitForTimeout(500);
+  await expect(visibleContact(page).getByRole('heading', { name: "Let's talk" })).toBeInViewport();
+});
+
 test('the two buttons on Home lead to Work and About', async ({ page }) => {
   await open(page);
   await page.getByRole('link', { name: 'See my work', exact: true }).click();
