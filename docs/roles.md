@@ -23,7 +23,7 @@ GitHub doesn't let anyone approve their own pull request, and this project has o
 
 Give the reviewer this:
 
-> Review this pull request as a strict senior engineer who didn't write it. Look for mistakes a visitor would notice, security problems, accessibility problems, and anything I couldn't explain in an interview. Rank what you find, and say where each problem is. If something is fine, don't list it.
+> Review this pull request as a strict senior engineer who didn't write it. Look for mistakes a visitor would notice, security problems, accessibility problems, and anything that isn't clear from the code. Rank what you find, and say where each problem is. If something is fine, don't list it.
 
 ## Accessibility, by hand, before a release
 
