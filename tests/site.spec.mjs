@@ -141,6 +141,28 @@ test('the pause button stops everything, and is remembered', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Play motion' })).toBeVisible();
 });
 
+test('the skill names never sit on other words while the page scrolls', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForTimeout(1500);
+  const placed = async (where) => {
+    await page.evaluate((spot) => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      const skills = document.querySelector('#skills').offsetTop;
+      const contact = document.querySelector('[data-view="home"] .contact').offsetTop;
+      scrollTo(
+        0,
+        { before: skills - innerHeight * 0.25, during: skills + 60, after: contact - innerHeight * 0.8 }[spot],
+      );
+    }, where);
+    const box = page.locator('#skill-buttons');
+    if (where === 'during') await expect(box).toHaveClass(/placed/, { timeout: 20_000 });
+    else await expect(box).not.toHaveClass(/placed/);
+  };
+  await placed('before');
+  await placed('during');
+  await placed('after');
+});
+
 test('high contrast mode shows the skills as a list', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
   await open(page);

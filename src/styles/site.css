@@ -389,7 +389,8 @@ html:not([data-motion='paused']) .play,
     max-width: 20em;
   }
   .down {
-    display: none;
+    align-self: flex-start;
+    margin-top: 10px;
   }
 }
 
@@ -517,8 +518,8 @@ html:not([data-motion='paused']) .play,
 
 /* 5. Home: the skills picture ---------------------------------------------- */
 #skills {
-  min-height: 118vh;
-  min-height: 118svh;
+  min-height: 135vh;
+  min-height: 135svh;
 }
 #skills .heading {
   position: sticky;
@@ -592,7 +593,7 @@ html:not([data-motion='paused']) .play,
 }
 @media (max-width: 760px) {
   #skills {
-    min-height: 112svh;
+    min-height: 135svh;
   }
   #skills .heading {
     grid-template-columns: minmax(0, 1fr);
@@ -962,11 +963,14 @@ html.plain-skills #skill-buttons button {
     flex-wrap: nowrap;
     overflow-x: auto;
     margin-inline: -20px;
-    padding: 4px 20px;
+    padding: 4px 56px 4px 20px;
     scrollbar-width: none;
+    /* the row fades out at the edge, so it is clear there is more */
+    mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
   }
   #filters .button {
     flex: none;
+    padding: 0 15px;
   }
 }
 
@@ -1041,6 +1045,16 @@ html.plain-skills #skill-buttons button {
   gap: 14px 26px;
   align-items: center;
   color: var(--quiet);
+}
+#scanner .proof {
+  margin-top: clamp(28px, 6vh, 60px);
+  font-size: clamp(1.0625rem, 1.4vw, 1.375rem);
+  line-height: 1.5;
+  max-width: 34em;
+  color: var(--soft);
+}
+#scanner .proof .text-link {
+  display: inline-block;
 }
 #scan-all:not([aria-pressed='true'], :hover) {
   color: var(--text);

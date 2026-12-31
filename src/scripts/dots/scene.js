@@ -140,16 +140,26 @@ const run = () => {
     { passive: true },
   );
 
-  /** Which scene should be on screen now: the last section whose top has passed the middle. */
+  /** How far up the screen a section must be before its picture starts. The skills wait for their words to settle. */
+  const startsAt = ({ shape }) => innerHeight * (shape === 'loop' ? 0.2 : 0.56);
+
+  /** The contact portrait waits until the words of the section before it are out of its way. */
+  const tooEarly = ({ element }) =>
+    element.classList.contains('contact') &&
+    element.getBoundingClientRect().top > innerHeight * 0.2 &&
+    scrollY + innerHeight < root.scrollHeight - 4;
+
+  /** Which scene should be on screen now: the last section that has come up far enough. */
   const sceneNow = () => {
     let current = pages.scenes[0];
     for (const scene of pages.scenes) {
       if (scene.element.hidden) continue;
-      if (current.element.hidden || scene.element.getBoundingClientRect().top < innerHeight * 0.56) current = scene;
+      if (current.element.hidden || scene.element.getBoundingClientRect().top < startsAt(scene)) current = scene;
     }
     const { element, shape, spot = 'stars', warmth } = current;
     // when the picture would sit behind the words, show only stars
     const crowded =
+      tooEarly(current) ||
       (shape === 'loop' && root.classList.contains('plain-skills')) ||
       (screen.low && (shape === 'stream' || (!screen.wide && shape !== 'picture')));
     if (crowded) return { shape: 'stars', spot: 'stars', warmth, key: `stars ${element.id} ${pages.open}` };
@@ -293,10 +303,17 @@ const run = () => {
     gl.drawArrays(gl.POINTS, 0, portrait ? DOTS : quality.dots);
   };
 
+  /** The names may show only while the words above them stand still and the next section is still below. */
+  const skillsAlone = () => {
+    const { top } = heading.getBoundingClientRect();
+    const { bottom } = heading.closest('section').getBoundingClientRect();
+    return top <= parseFloat(getComputedStyle(heading).top) + 2 && bottom > innerHeight - 40;
+  };
+
   const pinNames = (pose, ground) => {
     const settled = progress > 0.93;
 
-    const onSkills = to.shape === 'loop' && settled;
+    const onSkills = to.shape === 'loop' && settled && skillsAlone();
     skills.box.classList.toggle('placed', onSkills);
     if (onSkills) {
       const spots = (screen.wide ? SKILL_NAMES.wide : SKILL_NAMES.phone)(ground);
