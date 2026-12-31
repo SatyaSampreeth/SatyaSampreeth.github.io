@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "test:content": "node --test tests/content.test.mjs",
     "test:site": "playwright test",
+    "test:others": "OTHER_BROWSERS=1 playwright test",
     "test": "npm run build && npm run lint && npm run test:content && npm run test:site"
   },
   "devDependencies": {

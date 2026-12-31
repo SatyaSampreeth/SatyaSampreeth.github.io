@@ -11,6 +11,30 @@ const FORBIDDEN = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'a private key'],
 ];
 
+/** Words and habits that make writing sound like a machine or an advert. Used for the site and the documents. */
+const STIFF = [
+  [/[\u2013\u2014]/, 'a long dash'],
+  [/\b(?:not|isn't|aren't|it's not) (?:just|only|merely|simply)\b/i, '"not just ..."'],
+  [
+    /\b(?:leverag|seamless|cutting-edge|delv|elevat(?:e|ing)|empower|unlock|passionate|results-driven|synerg|game.chang|testament|holistic|world-class|state-of-the-art|ever-evolving|landscape|tapestry|meticulous|pivotal|spearhead|utili[sz])\w*/i,
+    'a stock word',
+  ],
+  [/\b(?:let's dive|in today's|at its core|the real question|look no further|needless to say)\b/i, 'a stock phrase'],
+  [/!(?:\s|$)/, 'an exclamation mark'],
+];
+const LONGEST_SENTENCE = 32; // words
+
+/** Returns what sounds stiff in a text, with the sentence, so a person can rewrite it. */
+export const checkWriting = (text) => {
+  const found = [];
+  for (const sentence of text.split(/(?<=[.!?])\s+|\n+/)) {
+    for (const [pattern, name] of STIFF) if (pattern.test(sentence)) found.push(`${name} in: "${sentence.trim()}"`);
+    const words = sentence.trim().split(/\s+/).length;
+    if (words > LONGEST_SENTENCE) found.push(`a sentence of ${words} words: "${sentence.trim()}"`);
+  }
+  return found;
+};
+
 const textsIn = (value) => {
   if (typeof value === 'string') return [value];
   if (value && typeof value === 'object') return Object.values(value).flatMap(textsIn);
@@ -42,6 +66,7 @@ export const checkContent = (content) => {
     if (!used) problems.push(`No project shows the skill "${skill}"`);
   }
   for (const text of textsIn(content)) {
+    problems.push(...checkWriting(text).map((problem) => `Found ${problem}`));
     for (const [pattern, name] of FORBIDDEN) if (pattern.test(text)) problems.push(`Found ${name} in the text`);
   }
   return problems;

@@ -15,14 +15,23 @@ export const pages = { open: '', scenes: [] };
 
 const views = findAll('.view');
 const contactLink = find('#contact-link');
+const siteTitle = document.title;
+const siteName = find('.brand').textContent;
 const lastPosition = {}; // where the visitor was, per address, so Back returns there
 let address = '';
 let cameFromClick = true;
+let started = false;
 
 const scrollToY = (y, smooth) => {
   if (!smooth) root.style.scrollBehavior = 'auto';
   scrollTo(0, y);
   root.style.scrollBehavior = '';
+};
+
+/** Moves the keyboard and screen reader to a heading, so they continue from there and hear where they are. */
+const focusOn = (heading) => {
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 };
 
 const openView = (page) => {
@@ -32,6 +41,8 @@ const openView = (page) => {
     link.dataset.page === page ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current'),
   );
   contactLink.href = `#${page}/contact`;
+  const title = find('.view:not([hidden]) h1').textContent;
+  document.title = page === 'home' ? siteTitle : `${title}, ${siteName}`;
   pages.scenes = findAll('.view:not([hidden]) [data-scene]').map((element) => ({
     element,
     shape: element.dataset.scene,
@@ -42,7 +53,6 @@ const openView = (page) => {
 
 const show = () => {
   const next = location.hash || '#home';
-  if (next === '#main') return; // the "Skip to content" link
   const [name, place] = next.slice(1).split('/');
   const page = PAGES.includes(name) ? name : 'home';
   const samePage = page === pages.open;
@@ -62,6 +72,8 @@ const show = () => {
   const top = target ? target.getBoundingClientRect().top + scrollY : 0;
   scrollToY(goingBack ? (lastPosition[next] ?? 0) : top, samePage && !goingBack);
   showProgress();
+  if (started) focusOn(find('h1, h2', target ?? find('.view:not([hidden])')));
+  started = true;
 };
 
 /** The skill filter on Work changes the address without moving the page. */
@@ -76,7 +88,12 @@ export const startPages = () => {
   addEventListener('hashchange', show);
   document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href^="#"]');
-    if (!link || link.hash === '#main') return;
+    if (!link) return;
+    if (link.hash === '#main') {
+      event.preventDefault(); // "Skip to content" moves the keyboard, not the address
+      focusOn(find('.view:not([hidden]) h1'));
+      return;
+    }
     cameFromClick = true;
     if (link.hash !== (location.hash || '#home')) return;
     event.preventDefault(); // same address again: the browser would do nothing, so go there ourselves

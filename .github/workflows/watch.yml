@@ -1,0 +1,41 @@
+# Looks at the live site once a day. If something is wrong, this run fails and GitHub emails me.
+name: Watch the site
+
+on:
+  schedule:
+    - cron: '41 12 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: watch
+
+jobs:
+  look:
+    name: Is it up, and do the links work
+    if: github.event_name != 'schedule' || github.repository_owner == 'SatyaSampreeth'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SITE: https://satyasampreeth.github.io/
+    steps:
+      - name: Open the site and every file it needs
+        run: |
+          page=$(curl -fsS --retry 3 "$SITE")
+          grep -q "DevSecOps Platform Engineer" <<< "$page"
+          grep -oE '(src|href)="(v-|images/)[^"]+"' <<< "$page" | cut -d'"' -f2 | sort -u | while read -r file; do
+            curl -fsS --retry 3 -o /dev/null "${SITE}${file}"
+          done
+      - name: Check that the pages it links to still exist
+        run: |
+          page=$(curl -fsS --retry 3 "$SITE")
+          # some sites refuse robots, so only "not found" and "gone" count as broken
+          grep -oE '<a [^>]*href="https://[^"]+"' <<< "$page" | grep -oE 'https://[^"]+' | sort -u | while read -r link; do
+            code=$(curl -sS -L -o /dev/null -w '%{http_code}' --max-time 20 "$link" || true)
+            echo "$code $link"
+            if [ "$code" = 404 ] || [ "$code" = 410 ]; then
+              echo "::error::Broken link: $link"
+              exit 1
+            fi
+          done

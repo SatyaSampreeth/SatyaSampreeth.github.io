@@ -29,7 +29,7 @@ const goTo = async (page, name) => {
   await page.getByRole('navigation').getByRole('link', { name, exact: true }).click();
 };
 
-test('says who I am and what I do on the first screen', async ({ page }) => {
+test('says who I am and what I do on the first screen', { tag: '@everywhere' }, async ({ page }) => {
   const problems = await open(page);
   await expect(page.locator('#hello h1')).toBeInViewport();
   await expect(page.locator('#hello .role')).toHaveText('DevSecOps Platform Engineer');
@@ -38,7 +38,7 @@ test('says who I am and what I do on the first screen', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test('the menu opens each page, and Back returns to the same place', async ({ page }) => {
+test('the menu opens each page, and Back returns to the same place', { tag: '@everywhere' }, async ({ page }) => {
   const problems = await open(page);
   await page.evaluate(() => scrollTo(0, 900));
   await goTo(page, 'Work');
@@ -52,7 +52,7 @@ test('the menu opens each page, and Back returns to the same place', async ({ pa
   expect(problems).toEqual([]);
 });
 
-test('Contact goes to the end of the page I am on', async ({ page }) => {
+test('Contact goes to the end of the page I am on', { tag: '@everywhere' }, async ({ page }) => {
   await open(page);
   for (const name of PAGES) {
     await page.goto(`/#${name}`);
@@ -72,7 +72,7 @@ test('the two buttons on Home lead to Work and About', async ({ page }) => {
   await expect(heading(page, 'About me')).toBeInViewport();
 });
 
-test('a skill on Home opens Work with only the projects that show it', async ({ page }) => {
+test('a skill on Home opens Work with only the projects that show it', { tag: '@everywhere' }, async ({ page }) => {
   await open(page);
   await page.locator('#skills').scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollTo(0, document.querySelector('#skills').offsetTop + 60));
@@ -84,6 +84,7 @@ test('a skill on Home opens Work with only the projects that show it', async ({ 
   await expect(page).toHaveURL(/#work\/monitoring$/);
   await expect(page.locator('.view:not([hidden]) .row:visible')).toHaveCount(2);
   await expect(page.locator('[data-filter="monitoring"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-filter="monitoring"]')).toBeInViewport({ ratio: 0.9 });
 });
 
 test('every filter shows only matching projects, and All brings them back', async ({ page }) => {
@@ -101,7 +102,7 @@ test('every filter shows only matching projects, and All brings them back', asyn
   await expect(rows).toHaveCount(all);
 });
 
-test('projects open and close', async ({ page }) => {
+test('projects open and close', { tag: '@everywhere' }, async ({ page }) => {
   await open(page, '/#work');
   const row = page.locator('#job-payments .row').nth(1);
   const button = row.getByRole('button');
@@ -113,7 +114,7 @@ test('projects open and close', async ({ page }) => {
   await expect(row.locator('dd').first()).toBeHidden();
 });
 
-test('light mode is remembered', async ({ page }) => {
+test('light mode is remembered', { tag: '@everywhere' }, async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'Switch to light mode' }).click();
   await page.reload();
@@ -126,6 +127,123 @@ test('the question answers back, and the scanner shows everything', async ({ pag
   await expect(page.locator('#reply')).toContainText('not on its own');
   await page.getByRole('button', { name: 'Scan everything' }).click();
   await expect(page.locator('#beam')).toHaveClass(/all/);
+});
+
+test('the pause button stops everything, and is remembered', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Pause motion' }).click();
+  await page.evaluate(() => scrollTo(0, document.querySelector('#skills').offsetTop + 60));
+  await page.waitForTimeout(1500);
+  const before = await page.screenshot();
+  await page.waitForTimeout(8000); // longer than one skill would stay on screen
+  expect(before.equals(await page.screenshot())).toBe(true);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Play motion' })).toBeVisible();
+});
+
+test('high contrast mode shows the skills as a list', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await open(page);
+  await expect(page.locator('html')).toHaveClass(/plain-skills/);
+});
+
+test('starts paused for visitors who asked for less motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await expect(page.getByRole('button', { name: 'Play motion' })).toBeVisible();
+});
+
+test('a new page has its own title, and screen readers continue from its heading', async ({ page }) => {
+  await open(page);
+  await goTo(page, 'Work');
+  await expect(page).toHaveTitle('My work, S Boppudi');
+  await expect(heading(page, 'My work')).toBeFocused();
+  await goTo(page, 'Contact');
+  await expect(visibleContact(page).getByRole('heading', { name: "Let's talk" })).toBeFocused();
+});
+
+test('the keyboard reaches everything, and the focused item is always in view', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  for (const name of PAGES) {
+    await page.goto(`/#${name}`);
+    await page.locator('.skip').focus();
+    let stops = 0;
+    for (; stops < 80; stops++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(name === 'home' ? 350 : 60);
+      const now = await page.evaluate(() => {
+        const element = document.activeElement;
+        const { top, bottom, left, right, width, height } = element.getBoundingClientRect();
+        return {
+          done: element === document.body || element.matches('.skip'),
+          name: element.getAttribute('aria-label') ?? element.textContent.trim(),
+          inView: bottom > 0 && top < innerHeight && right > 0 && left < innerWidth,
+          outlined: getComputedStyle(element).outlineStyle !== 'none',
+          bigEnough: width >= 24 && height >= 24,
+        };
+      });
+      if (now.done) break;
+      expect(now, `${name}: ${now.name}`).toMatchObject({ inView: true, outlined: true, bigEnough: true });
+    }
+    expect(stops).toBeGreaterThan(12);
+    expect(stops).toBeLessThan(80);
+  }
+});
+
+test('the skills stay readable on small and low windows', async ({ page }) => {
+  test.setTimeout(240_000);
+  await open(page);
+  for (const [width, height] of [
+    [320, 256], // 1280 by 1024 at 400% zoom
+    [844, 390], // a phone on its side
+    [1366, 650], // a small laptop
+    [375, 667], // a small phone
+    [820, 1180], // a tablet
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      const section = document.querySelector('#skills');
+      scrollTo({ top: section.offsetTop + Math.min(60, section.offsetHeight), behavior: 'instant' });
+    });
+    await expect(page.locator('#skill-buttons button').first()).toHaveCSS('opacity', '1', { timeout: 20_000 });
+    for (const skill of await page.locator('#skill-buttons button').all()) {
+      await skill.click();
+      await page.waitForTimeout(500);
+      const overlaps = await page.evaluate(() => {
+        const boxes = [...document.querySelectorAll('#skill-buttons button, #skill > *, #skills h2')]
+          .filter((element) => element.checkVisibility())
+          .map((element) => {
+            const range = document.createRange();
+            range.selectNodeContents(element); // the words, not the space around them
+            return [element.textContent, range.getBoundingClientRect()];
+          });
+        return boxes.flatMap(([a, p], i) =>
+          boxes
+            .slice(i + 1)
+            .filter(
+              ([, q]) => p.left < q.right - 2 && q.left < p.right - 2 && p.top < q.bottom - 2 && q.top < p.bottom - 2,
+            )
+            .map(([b]) => `${a} / ${b}`),
+        );
+      });
+      expect(overlaps, `${width} by ${height}, ${await skill.textContent()}`).toEqual([]);
+    }
+  }
+});
+
+test('very large letters still fit', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('html { font-size: 32px }'); // twice the usual size, as set in the browser
+    document.adoptedStyleSheets = [sheet];
+  });
+  for (const name of PAGES) {
+    await page.goto(`/#${name}`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
+  }
 });
 
 test('nothing sticks out sideways', async ({ page }) => {
@@ -176,9 +294,11 @@ test('an unknown address shows a helpful page', async ({ page }) => {
 });
 
 test('the page stays light: under 400 KB for the first visit', async ({ page }) => {
-  let bytes = 0;
-  page.on('response', async (response) => (bytes += (await response.body().catch(() => '')).length));
+  const sizes = [];
+  page.on('response', (response) => sizes.push(response.body().then(({ length }) => length)));
   await page.goto('/', { waitUntil: 'networkidle' });
+  const bytes = (await Promise.all(sizes)).reduce((sum, size) => sum + size, 0);
+  console.log(`First visit: ${Math.round(bytes / 1000)} KB in ${sizes.length} files, before compression`);
   expect(bytes).toBeGreaterThan(50_000);
   expect(bytes).toBeLessThan(400_000);
 });

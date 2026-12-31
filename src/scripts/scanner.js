@@ -1,5 +1,6 @@
 // "Looks fine to me": a round light that shows the problems hidden in a made-up file.
-import { calm, find } from './dom.js';
+import { find } from './dom.js';
+import { motion } from './motion.js';
 
 const beam = find('#beam');
 const scanAll = find('#scan-all');
@@ -28,7 +29,7 @@ scanAll.addEventListener('click', () => {
 /** When nobody moves the light, it wanders slowly, so visitors see what it does. */
 const wander = (now) => {
   if (!onScreen) return;
-  if (now - lastMoved > 1600) {
+  if (!motion.paused && now - lastMoved > 1600) {
     const t = (now / 1000) * 0.55;
     const x = beam.clientWidth * (0.27 + 0.22 * Math.sin(t));
     const y = beam.clientHeight * (0.52 + 0.34 * Math.sin(t * 1.7));
@@ -36,10 +37,8 @@ const wander = (now) => {
   }
   requestAnimationFrame(wander);
 };
-if (!calm) {
-  new IntersectionObserver(([entry]) => {
-    const starting = entry.isIntersecting && !onScreen;
-    onScreen = entry.isIntersecting;
-    if (starting) requestAnimationFrame(wander);
-  }).observe(beam);
-}
+new IntersectionObserver(([entry]) => {
+  const starting = entry.isIntersecting && !onScreen;
+  onScreen = entry.isIntersecting;
+  if (starting) requestAnimationFrame(wander);
+}).observe(beam);

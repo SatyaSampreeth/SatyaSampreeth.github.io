@@ -42,7 +42,7 @@
   --quiet: #505a8f;
   --line: rgba(40, 55, 170, 0.26);
   --edge: rgba(13, 19, 64, 0.42);
-  --accent: #b84a00;
+  --accent: #963a00;
   --on-accent: #fff;
   --button: rgba(255, 255, 255, 0.62);
   --bar: 248, 248, 255;
@@ -55,13 +55,14 @@
 }
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem; /* keeps the focused item clear of the top bar */
   background: var(--background);
 }
 body {
   margin: 0;
   color: var(--text);
   font:
-    18px/1.6 Figtree,
+    1.125rem/1.6 Figtree,
     system-ui,
     sans-serif;
   overflow-x: clip;
@@ -82,9 +83,10 @@ h3 {
   line-height: 1.06;
   margin: 0;
   text-wrap: balance;
+  overflow-wrap: anywhere; /* very large letters break inside a word before they leave the screen */
 }
 h2 {
-  font-size: clamp(32px, 4.3vw, 66px);
+  font-size: clamp(2rem, 4.3vw, 4.125rem);
 }
 p {
   margin: 0;
@@ -100,6 +102,10 @@ button {
 }
 [hidden] {
   display: none !important;
+}
+h1:focus,
+h2:focus {
+  outline: none; /* these only get focus from scripts, to tell screen readers where they are */
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -193,6 +199,21 @@ button {
   top: 12px;
 }
 
+/* words that dots can pass behind get a soft edge in the background colour */
+#hello .line,
+#hello .role,
+#skill,
+#exploring .label,
+#exploring h2,
+#reply,
+.contact .text,
+.next {
+  text-shadow: var(--glow);
+}
+.button {
+  text-shadow: none;
+}
+
 /* 3. Top bar --------------------------------------------------------------- */
 #progress {
   position: fixed;
@@ -231,13 +252,13 @@ button {
   gap: clamp(8px, 2.4vw, 34px);
   padding-top: 14px;
   padding-bottom: 14px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .brand {
   font-family: var(--title);
   font-weight: 500;
   letter-spacing: -0.03em;
-  font-size: 17px;
+  font-size: 1.0625rem;
   white-space: nowrap;
   margin-right: auto;
   text-decoration: none;
@@ -254,10 +275,12 @@ button {
 }
 #links a:hover,
 #links a[aria-current='page'],
+#motion:hover,
 #mode:hover,
 #menu:hover {
   color: var(--accent);
 }
+#motion,
 #mode,
 #menu {
   width: 44px;
@@ -268,6 +291,7 @@ button {
   place-items: center;
   border-radius: 50%;
 }
+#motion svg,
 #mode svg,
 #menu svg,
 .down svg {
@@ -279,6 +303,8 @@ button {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+[data-motion='paused'] .pause,
+html:not([data-motion='paused']) .play,
 [data-mode='dark'] .moon,
 [data-mode='light'] .sun {
   display: none;
@@ -310,7 +336,7 @@ button {
   }
   #links a {
     padding: 15px 0;
-    font-size: 19px;
+    font-size: 1.1875rem;
   }
 }
 
@@ -324,18 +350,18 @@ button {
   padding-bottom: clamp(30px, 6vh, 70px);
 }
 #hello h1 {
-  font-size: clamp(58px, 9.2vw, 152px);
+  font-size: clamp(3.625rem, 9.2vw, 9.5rem);
   line-height: 0.96;
 }
 #hello .role {
   margin-top: clamp(16px, 2.6vh, 28px);
-  font-size: clamp(21px, 2.15vw, 34px);
+  font-size: clamp(1.3125rem, 2.15vw, 2.125rem);
   line-height: 1.35;
   font-weight: 600;
 }
 #hello .line {
   margin-top: 12px;
-  font-size: clamp(18px, 1.5vw, 23px);
+  font-size: clamp(1.125rem, 1.5vw, 1.4375rem);
   line-height: 1.55;
   max-width: 27em;
   color: var(--soft);
@@ -381,12 +407,12 @@ button {
   align-items: center;
 }
 #summary h2 {
-  font-size: clamp(28px, min(3.15vw, 5.5vh), 50px);
+  font-size: clamp(1.75rem, min(3.15vw, 5.5vh), 3.125rem);
   line-height: 1.12;
 }
 #summary .line {
   margin-top: clamp(12px, 2vh, 20px);
-  font-size: clamp(17px, 1.4vw, 22px);
+  font-size: clamp(1.0625rem, 1.4vw, 1.375rem);
   line-height: 1.5;
   color: var(--soft);
   max-width: 34em;
@@ -399,7 +425,7 @@ button {
 }
 #summary .button {
   min-height: 56px;
-  font-size: 19px;
+  font-size: 1.1875rem;
 }
 .jobs {
   list-style: none;
@@ -416,8 +442,9 @@ button {
   gap: 0 14px;
   padding: clamp(11px, 1.7vh, 18px) 0;
   text-decoration: none;
-  font-size: clamp(16px, 1.2vw, 19px);
+  font-size: clamp(1rem, 1.2vw, 1.1875rem);
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 .jobs .when {
   color: var(--accent);
@@ -430,7 +457,7 @@ button {
   font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 1.25;
-  font-size: clamp(18px, 1.55vw, 25px);
+  font-size: clamp(1.125rem, 1.55vw, 1.5625rem);
   transition: color 0.25s;
 }
 .jobs a:hover b {
@@ -449,7 +476,7 @@ button {
   top: 0;
   pointer-events: none;
   font-weight: 600;
-  font-size: clamp(15px, 1.1vw, 18px);
+  font-size: clamp(0.9375rem, 1.1vw, 1.125rem);
   line-height: 1.2;
   text-align: center;
   white-space: nowrap;
@@ -474,8 +501,8 @@ button {
   }
   .step-pin {
     white-space: normal;
-    width: 92px;
-    font-size: 14px;
+    width: 6.6em;
+    font-size: 0.875rem;
   }
   .jobs a {
     grid-template-columns: 3.9em minmax(0, 1fr);
@@ -484,7 +511,7 @@ button {
 @media (max-width: 400px) {
   #summary .button {
     padding: 0 21px;
-    font-size: 18px;
+    font-size: 1.125rem;
   }
 }
 
@@ -503,42 +530,46 @@ button {
 }
 #skills .line {
   margin-top: 14px;
-  font-size: clamp(16px, 1.2vw, 19px);
+  font-size: clamp(1rem, 1.2vw, 1.1875rem);
   line-height: 1.5;
   max-width: 33em;
   color: var(--soft);
 }
 #skills .hint {
   margin-top: 10px;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--quiet);
 }
 #skill h3 {
-  font-size: clamp(22px, 2vw, 31px);
+  font-size: clamp(1.375rem, 2vw, 1.9375rem);
   color: var(--accent);
   margin-bottom: 10px;
 }
 #skill p {
-  font-size: clamp(16px, 1.25vw, 20px);
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
   line-height: 1.5;
   color: var(--soft);
   max-width: 32em;
 }
 #skill #skill-tools {
   margin-top: 8px;
-  font-size: clamp(16px, 1.15vw, 18px);
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
 }
 #skill .text-link {
   display: inline-block;
   margin-top: 12px;
-  font-size: clamp(16px, 1.2vw, 19px);
+  font-size: clamp(1rem, 1.2vw, 1.1875rem);
+}
+/* out of the way: each button is placed on the picture by scene.js */
+#skill-buttons {
+  position: absolute;
 }
 #skill-buttons button {
   background: none;
   border: 0;
   padding: 10px 12px;
   font-weight: 600;
-  font-size: clamp(16px, 1.25vw, 20px);
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
   line-height: 1.2;
   white-space: nowrap;
   transition:
@@ -569,7 +600,7 @@ button {
     top: 98px;
   }
   #skills h2 {
-    font-size: 27px;
+    font-size: 1.6875rem;
   }
   #skills .line,
   #skills .hint {
@@ -582,11 +613,11 @@ button {
     margin-bottom: 4px;
   }
   #skill p {
-    font-size: 16px;
+    font-size: 1rem;
     line-height: 1.42;
   }
   #skill #skill-tools {
-    font-size: 15px;
+    font-size: 0.9375rem;
     margin-top: 5px;
   }
   #skill .text-link {
@@ -595,7 +626,7 @@ button {
   #skill-buttons button {
     white-space: normal;
     width: 104px;
-    font-size: 14px;
+    font-size: 0.875rem;
     padding: 10px 2px;
     text-align: center;
   }
@@ -612,24 +643,40 @@ button {
     text-align: center;
   }
 }
-/* without the dots, the skill buttons are a simple list */
-.no-dots #skills {
+/* When there is no room for the picture, or no WebGL, the skills are a plain list. scene.js decides. */
+.plain-skills #skills {
   min-height: 0;
-  padding: 60px 0;
+  padding: 96px 0 60px;
 }
-.no-dots #skills .heading {
+.plain-skills #skills .heading {
   position: static;
+  display: block;
 }
-.no-dots #skill-buttons {
+.plain-skills #skills .hint {
+  display: none;
+}
+.plain-skills #skill-buttons {
+  position: static;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
+  gap: 10px;
+  margin: 20px 0 26px;
 }
-.no-dots #skill-buttons button {
+html.plain-skills #skill-buttons button {
   position: static;
+  white-space: normal;
   opacity: 1;
   pointer-events: auto;
+  width: auto;
+  min-height: 46px;
+  padding: 8px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--button);
+  text-shadow: none;
+}
+.plain-skills #skill-buttons button[aria-pressed='true'] {
+  border-color: var(--accent);
 }
 
 /* 6. Contact, the same on every page --------------------------------------- */
@@ -646,11 +693,11 @@ button {
   width: min(620px, 48%);
 }
 .contact h2 {
-  font-size: clamp(46px, 7vw, 112px);
+  font-size: clamp(2.875rem, 7vw, 7rem);
 }
 .contact .text > p {
   margin-top: 22px;
-  font-size: clamp(18px, 1.55vw, 24px);
+  font-size: clamp(1.125rem, 1.55vw, 1.5rem);
   line-height: 1.5;
   color: var(--soft);
 }
@@ -659,11 +706,11 @@ button {
 }
 .contact .button {
   min-height: 58px;
-  font-size: 19px;
+  font-size: 1.1875rem;
 }
 .contact .text > .mail {
   margin-top: 18px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   overflow-wrap: anywhere;
 }
 .mail .text-link {
@@ -671,7 +718,7 @@ button {
   border: 0;
   padding: 6px 4px;
   margin-left: 8px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .contact .place {
   position: absolute;
@@ -680,7 +727,7 @@ button {
   right: 0;
   text-align: right;
   color: var(--quiet);
-  font-size: 16px;
+  font-size: 1rem;
 }
 @media (max-width: 760px) {
   .contact {
@@ -715,7 +762,7 @@ button {
   font-family: var(--title);
   font-weight: 500;
   letter-spacing: -0.04em;
-  font-size: clamp(24px, 2.6vw, 42px);
+  font-size: clamp(1.5rem, 2.6vw, 2.625rem);
   line-height: 1.2;
   text-decoration: underline;
   text-decoration-color: var(--accent);
@@ -741,12 +788,12 @@ button {
   margin-top: 12px;
   color: var(--accent);
   font-weight: 600;
-  font-size: clamp(17px, 1.4vw, 22px);
+  font-size: clamp(1.0625rem, 1.4vw, 1.375rem);
 }
 .group .more {
   display: inline-block;
   margin-top: 28px;
-  font-size: 19px;
+  font-size: 1.1875rem;
 }
 .rows {
   margin-top: clamp(22px, 4vh, 44px);
@@ -774,7 +821,7 @@ button {
   font-weight: 400;
   letter-spacing: -0.04em;
   line-height: 1.2;
-  font-size: clamp(19px, 1.8vw, 29px);
+  font-size: clamp(1.1875rem, 1.8vw, 1.8125rem);
   transition: color 0.25s;
 }
 .row h3 button:hover,
@@ -824,7 +871,7 @@ button {
   padding: 2px 0 26px;
 }
 .panel-text p {
-  font-size: clamp(17px, 1.4vw, 22px);
+  font-size: clamp(1.0625rem, 1.4vw, 1.375rem);
   line-height: 1.45;
   margin-bottom: 12px;
   max-width: 34em;
@@ -837,7 +884,7 @@ button {
   grid-template-columns: 9.2em minmax(0, 1fr);
   gap: 4px 18px;
   padding: 7px 0;
-  font-size: clamp(16px, 1.2vw, 19px);
+  font-size: clamp(1rem, 1.2vw, 1.1875rem);
   line-height: 1.5;
 }
 .panel-text dt {
@@ -879,11 +926,11 @@ button {
   padding: clamp(120px, 20vh, 200px) 0 0;
 }
 .page-head h1 {
-  font-size: clamp(44px, 7vw, 112px);
+  font-size: clamp(2.75rem, 7vw, 7rem);
 }
 .page-head p {
   margin-top: 22px;
-  font-size: clamp(18px, 1.55vw, 24px);
+  font-size: clamp(1.125rem, 1.55vw, 1.5rem);
   line-height: 1.5;
   color: var(--soft);
   max-width: 32em;
@@ -892,6 +939,7 @@ button {
   padding-top: clamp(50px, 9vh, 100px);
 }
 #filters {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -900,7 +948,7 @@ button {
 #filters .button {
   min-height: 46px;
   padding: 0 19px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   white-space: nowrap;
 }
 @media (max-width: 760px) {
@@ -946,14 +994,13 @@ button {
   font-weight: 500;
   letter-spacing: -0.055em;
   line-height: 1.02;
-  font-size: clamp(26px, 8.2vw, 142px);
-  white-space: nowrap;
+  font-size: clamp(1rem, 8.2vw, 8.875rem);
 }
 #beam ul {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: clamp(18px, 1.9vw, 29px);
+  font-size: clamp(1.125rem, 1.9vw, 1.8125rem);
   line-height: 1.6;
   font-weight: 500;
 }
@@ -1007,11 +1054,11 @@ button {
 #exploring .label {
   color: var(--accent);
   font-weight: 600;
-  font-size: clamp(18px, 1.5vw, 23px);
+  font-size: clamp(1.125rem, 1.5vw, 1.4375rem);
   margin-bottom: 16px;
 }
 #exploring h2 {
-  font-size: clamp(30px, min(3.9vw, 6.2vh), 62px);
+  font-size: clamp(1.875rem, min(3.9vw, 6.2vh), 3.875rem);
   max-width: 13em;
 }
 #exploring .buttons {
@@ -1019,7 +1066,7 @@ button {
 }
 #reply {
   margin-top: 22px;
-  font-size: clamp(18px, 1.6vw, 24px);
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
   font-weight: 500;
   max-width: 27em;
   min-height: 3.2em;
@@ -1036,11 +1083,11 @@ button {
   max-width: min(640px, 48vw);
 }
 #story h1 {
-  font-size: clamp(44px, 7vw, 112px);
+  font-size: clamp(2.75rem, 7vw, 7rem);
 }
 #story p {
   margin-top: 22px;
-  font-size: clamp(18px, 1.55vw, 24px);
+  font-size: clamp(1.125rem, 1.55vw, 1.5rem);
   line-height: 1.55;
   color: var(--soft);
 }
@@ -1058,7 +1105,7 @@ button {
   }
 }
 
-/* 10. Small pages and calm mode -------------------------------------------- */
+/* 10. Small pages, short screens, other ways to look at the site ------------ */
 .not-found {
   min-height: 100vh;
   display: flex;
@@ -1068,8 +1115,39 @@ button {
   gap: 22px;
 }
 .not-found h1 {
-  font-size: clamp(34px, 5vw, 72px);
+  font-size: clamp(2.125rem, 5vw, 4.5rem);
 }
+
+/* a phone on its side, or a page zoomed to 400%: the top bar scrolls away and leaves room for the words */
+@media (max-height: 560px) {
+  html {
+    scroll-padding-top: 1rem;
+  }
+  #header {
+    position: absolute;
+  }
+  #hello,
+  .contact {
+    justify-content: flex-start;
+    padding: 96px 0 40px;
+  }
+  #hello h1 {
+    font-size: clamp(3rem, 9.2vw, 5.5rem);
+  }
+  #story {
+    align-items: flex-start;
+    padding: 96px 0 40px;
+  }
+  .page-head {
+    padding-top: 96px;
+  }
+  .contact .place {
+    position: static;
+    margin-top: 24px;
+  }
+}
+
+/* less motion, by the visitor's device or by the pause button */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1079,5 +1157,104 @@ button {
   ::after {
     transition: none !important;
     animation: none !important;
+  }
+}
+[data-motion='paused'] {
+  scroll-behavior: auto;
+}
+[data-motion='paused'] #skills .hint {
+  visibility: hidden; /* it says that the picture moves by itself */
+}
+
+/* Windows high contrast mode replaces our colours, so the chosen button needs a shape of its own */
+@media (forced-colors: active) {
+  #sky {
+    display: none;
+  }
+  .button[aria-pressed='true'],
+  #skill-buttons button[aria-pressed='true'],
+  #links a[aria-current='page'] {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+  #progress {
+    background: Highlight;
+  }
+}
+
+/* printing, or saving as a PDF: dark words on white, with every project open */
+@media print {
+  :root,
+  :root[data-mode='light'] {
+    --background: #fff;
+    --text: #000;
+    --soft: #222;
+    --quiet: #444;
+    --accent: #7a3200;
+    --line: #bbb;
+    --edge: #888;
+    --button: none;
+    --glow: none;
+  }
+  #sky,
+  #progress,
+  #header button,
+  #links,
+  .down,
+  .hint,
+  .rail,
+  .slot,
+  .stage,
+  .pin,
+  .next,
+  #filters,
+  #scanner,
+  #exploring,
+  #lens,
+  #skill,
+  .skip,
+  .mail button {
+    display: none !important;
+  }
+  #header {
+    position: static;
+  }
+  section,
+  .page-head {
+    min-height: 0 !important;
+    padding: 12px 0 !important;
+  }
+  .panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  .row,
+  .jobs li {
+    break-inside: avoid;
+  }
+  .contact .text,
+  #story .text {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  #skills .heading,
+  #skill-buttons,
+  #skill-buttons button {
+    position: static !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  #skill-buttons button {
+    display: block;
+    width: auto !important;
+    padding: 2px 0 !important;
+    border: 0 !important;
+    text-align: left !important;
+    color: var(--text);
+  }
+  h1,
+  h2 {
+    font-size: 1.6rem !important;
   }
 }

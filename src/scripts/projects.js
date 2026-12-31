@@ -50,6 +50,9 @@ export const isJob = (name) => jobs.some((job) => job.element.id === name);
 export const filterProjects = (skill) => {
   const chosen = filters.find((button) => button.dataset.filter === skill);
   press(filters, chosen);
+  // on a phone the filters are one long row, so bring the chosen one into view
+  const row = chosen.parentElement;
+  row.scrollLeft = chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2;
   let count = 0;
   jobs.forEach((job) => {
     job.rows.forEach((row) => (row.hidden = Boolean(skill) && !row.dataset.skills.split(' ').includes(skill)));
@@ -65,7 +68,6 @@ filters.forEach((button) =>
   button.addEventListener('click', () => {
     const skill = button.dataset.filter;
     filterProjects(skill);
-    button.scrollIntoView({ block: 'nearest', inline: 'center' });
     afterFilter(skill ? `#work/${skill}` : '#work');
   }),
 );

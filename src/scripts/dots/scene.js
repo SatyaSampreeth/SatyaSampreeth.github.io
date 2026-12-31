@@ -1,6 +1,7 @@
 // Draws the dots on every frame. It looks at which section is on screen, picks the shape for it,
 // and moves all dots from the old shape to the new one.
-import { calm, find, isLight, root } from '../dom.js';
+import { find, isLight, root } from '../dom.js';
+import { motion } from '../motion.js';
 import { pages } from '../pages.js';
 import { pictureOf } from '../projects.js';
 import { question } from '../question.js';
@@ -21,13 +22,13 @@ const PRELOAD = ['steps', 'loop', 'racks', 'stream', 'faceLight', 'face', 'conve
 const canvas = find('#sky');
 const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' });
 
-// The page starts with the class no-dots, so it also works without scripts or without WebGL.
-// In that case the skills are shown as a plain list.
+// The page starts with the classes no-dots and plain-skills, so it also works without scripts or WebGL.
 root.classList.toggle('no-dots', !gl);
+root.classList.toggle('plain-skills', !gl);
 let lost = false;
 canvas.addEventListener('webglcontextlost', () => {
   lost = true;
-  root.classList.add('no-dots');
+  root.classList.add('no-dots', 'plain-skills');
 });
 export const startDots = () => gl && portraitsReady().then(run);
 
@@ -79,8 +80,9 @@ const bufferOf = (shape) => {
   return (buffers[shape] = createBuffer(shape === 'stream' ? dots : shuffle(dots)));
 };
 
-/** Moves a value part of the way to its goal. In calm mode it jumps there. */
-const ease = (from, goal, slowness, seconds) => (calm ? goal : from + (goal - from) * (1 - slowness ** seconds));
+/** Moves a value part of the way to its goal. When motion is paused it jumps there. */
+const ease = (from, goal, slowness, seconds) =>
+  motion.paused ? goal : from + (goal - from) * (1 - slowness ** seconds);
 const smooth = (t) => t * t * (3 - 2 * t);
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
@@ -95,15 +97,36 @@ const run = () => {
   const corners = createBuffer(new Float32Array([-1, -1, 3, -1, -1, 3]));
   const chances = createBuffer(Float32Array.from({ length: DOTS * 4 }, random));
 
-  const screen = { width: 1, height: 1, density: 1, wide: true };
+  const screen = { width: 1, height: 1, density: 1, wide: true, low: false };
+  // Slow devices get fewer pixels first, then fewer dots. See slowDown().
+  const quality = { density: SMALL_SCREEN ? 2 : 1.75, dots: DOTS };
+
+  /** The skills picture gets the room that the words above it leave. Too little room means a plain list. */
+  const loop = { x: 0, y: 0, size: 1 };
+  const heading = find('#skills .heading');
+  const highContrast = matchMedia('(forced-colors: active)'); // Windows hides the picture then
+  const fitLoop = () => {
+    root.classList.remove('plain-skills');
+    const wordsEnd = parseFloat(getComputedStyle(heading).top) + heading.offsetHeight;
+    const room = ((screen.height - wordsEnd) / screen.height) * 2 * HALF_HEIGHT;
+    // how tall the picture is with its names, its largest size, and where its lowest point sits
+    const [tall, largest, smallest, low, bottom] = screen.wide
+      ? [2.52, 0.8, 0.44, 1.13, -1.364]
+      : [3.95, 0.4, 0.3, 2.18, -1.45];
+    loop.size = Math.min(largest, room / tall, screen.wide ? (HALF_HEIGHT * screen.width) / screen.height / 3.1 : 1);
+    loop.y = bottom + low * loop.size;
+    root.classList.toggle('plain-skills', highContrast.matches || room / tall < smallest);
+  };
   const resize = () => {
     screen.width = innerWidth;
     screen.height = canvas.clientHeight || innerHeight;
-    screen.density = Math.min(devicePixelRatio || 1, SMALL_SCREEN ? 2 : 1.75);
+    screen.density = Math.min(devicePixelRatio || 1, quality.density);
     screen.wide = screen.width > 760;
+    screen.low = screen.height <= 560;
     canvas.width = screen.width * screen.density;
     canvas.height = screen.height * screen.density;
     gl.viewport(0, 0, canvas.width, canvas.height);
+    if (pages.open === 'home') fitLoop();
   };
 
   // the shapes lean a little towards the mouse
@@ -125,6 +148,11 @@ const run = () => {
       if (current.element.hidden || scene.element.getBoundingClientRect().top < innerHeight * 0.56) current = scene;
     }
     const { element, shape, spot = 'stars', warmth } = current;
+    // when the picture would sit behind the words, show only stars
+    const crowded =
+      (shape === 'loop' && root.classList.contains('plain-skills')) ||
+      (screen.low && (shape === 'stream' || (!screen.wide && shape !== 'picture')));
+    if (crowded) return { shape: 'stars', spot: 'stars', warmth, key: `stars ${element.id} ${pages.open}` };
     if (shape !== 'picture') return { shape, spot, warmth, key: `${shape} ${spot} ${pages.open}` };
     if (element.dataset.picture) return { shape: element.dataset.picture, stage: steps.stage, warmth, key: element.id };
     const { picture, stage } = pictureOf(element);
@@ -155,14 +183,13 @@ const run = () => {
       };
     }
     const settings = SPOTS[spot];
-    const [spotX, y, spotSize] = wide ? settings.wide : settings.phone;
-    let [x, size] = [spotX, spotSize];
+    let [x, y, size] = wide ? settings.wide : settings.phone;
+    if (shape === 'loop') ({ x, y, size } = loop);
     const halfWidth = HALF_HEIGHT * aspect;
     if (wide && shape === 'stream') size *= Math.max(1, halfWidth / 3);
-    else if (wide && shape !== 'stars') {
-      const room = shape === 'loop' ? (width < 1250 ? 2.6 : 2.05) : 2.35;
+    else if (wide && shape !== 'stars' && shape !== 'loop') {
       x = Math.sign(x) * Math.min(Math.abs(x), Math.max(0.55, halfWidth * 0.5));
-      size *= Math.min(1, halfWidth / room);
+      size *= Math.min(1, halfWidth / 2.35);
     }
     const lean = shape === 'stars' ? 0.03 : 0.09;
     const leanSideways = shape === 'stars' ? 0.03 : shape === 'loop' ? 0.1 : 0.15;
@@ -198,7 +225,7 @@ const run = () => {
     if (!to) {
       from = to = scene;
       // on a first visit the portrait gathers out of the stars
-      if (pages.open === 'home' && scrollY === 0 && !calm) {
+      if (pages.open === 'home' && scrollY === 0 && !motion.paused) {
         from = { shape: 'stars', spot: 'stars', warmth: scene.warmth, key: 'start' };
         progress = 0;
       }
@@ -208,20 +235,20 @@ const run = () => {
     else if (scene.key === from.key)
       [from, to, progress] = [to, from, 1 - progress]; // turned back half way
     else progress += seconds * 2.6; // hurry up, a third shape is waiting
-    progress = calm ? 1 : Math.min(1, progress + seconds / 1.25);
+    progress = motion.paused ? 1 : Math.min(1, progress + seconds / 1.25);
   };
 
   const drawSky = (a, b) => {
     const t = smooth(progress);
     const at = (i) => a.place[i] + (b.place[i] - a.place[i]) * t;
-    warmth += (to.warmth - warmth) * 0.03;
+    warmth = motion.paused ? to.warmth : warmth + (to.warmth - warmth) * 0.03;
     gl.disable(gl.BLEND);
     sky.use();
     sky.attribute('corner', corners, 2);
     sky.vector('halo', [at(0), clamp(at(1), -1.6, 1.6), to.shape === 'stars' ? 0.5 : 1]);
     sky.number('aspect', screen.width / screen.height);
     sky.number('warmth', warmth);
-    sky.number('grain', calm ? 0 : time % 10);
+    sky.number('grain', motion.paused ? 0 : time % 10);
     sky.number('light', light);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -243,7 +270,7 @@ const run = () => {
     dots.number('progress', progress);
     dots.number('time', time + 4);
     dots.number('aspect', screen.width / height);
-    dots.number('moving', calm ? 0 : 1);
+    dots.number('moving', motion.paused ? 0 : 1);
     dots.number('phone', wide ? 0 : 1);
     dots.number('ground', ground);
     dots.number('runner', runner);
@@ -261,7 +288,9 @@ const run = () => {
     dots.vector('skillsA', skills.light.slice(0, 3));
     dots.vector('skillsB', skills.light.slice(3));
     dots.vector('steps', steps.light);
-    gl.drawArrays(gl.POINTS, 0, DOTS);
+    // a portrait always gets all its dots, because gaps in a face look wrong
+    const portrait = from.shape === 'face' || to.shape === 'face';
+    gl.drawArrays(gl.POINTS, 0, portrait ? DOTS : quality.dots);
   };
 
   const pinNames = (pose, ground) => {
@@ -274,6 +303,9 @@ const run = () => {
       skills.buttons.forEach((button, i) => {
         const pixel = pixelOf(spots[i], pose);
         const half = button.offsetWidth / 2 + (screen.wide ? 16 : 4);
+        // names at the left and right stay clear of the loop itself
+        if (screen.wide && spots[i][0] < -2) pixel.x = Math.min(pixel.x, pixelOf([-1.76, 0.1, 0], pose).x - half + 8);
+        if (screen.wide && spots[i][0] > 2) pixel.x = Math.max(pixel.x, pixelOf([1.76, 0.1, 0], pose).x + half - 8);
         pixel.x = clamp(pixel.x, half, screen.width - half);
         pixel.y = Math.min(pixel.y, screen.height - button.offsetHeight / 2 - 4);
         pin(button, pixel);
@@ -299,11 +331,34 @@ const run = () => {
     [find('#pin-texas'), TEXAS],
   ];
 
+  /** If the last 50 frames were slower than 24 a second, draw less. */
+  const pace = { frames: 0, since: 0 };
+  const slowDown = (now) => {
+    if (!pace.since || now - last > 500) Object.assign(pace, { frames: 0, since: now }); // just started, or was hidden
+    if (++pace.frames <= 50) return;
+    const slow = (now - pace.since) / 50 > 42;
+    Object.assign(pace, { frames: 0, since: now });
+    if (!slow) return;
+    if (quality.density > 1) {
+      quality.density = 1;
+      resize();
+    } else quality.dots = Math.max(DOTS * 0.4, quality.dots * 0.7) | 0;
+  };
+
+  // While motion is paused, draw only for a moment after the visitor does something. That saves battery.
+  let awakeUntil = Infinity;
+  const wake = () => (awakeUntil = performance.now() + 600);
+  for (const event of ['scroll', 'resize', 'click', 'keydown', 'pointerover', 'focusin', 'hashchange'])
+    addEventListener(event, wake, { passive: true, capture: true });
+
   const frame = (now) => {
     if (lost) return;
+    requestAnimationFrame(frame);
+    if (motion.paused && now > awakeUntil) return;
+    if (!motion.paused) slowDown(now);
     const seconds = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
-    if (!calm) {
+    if (!motion.paused) {
       time += seconds;
       mouse.x += (mouse.goalX - mouse.x) * 0.05;
       mouse.y += (mouse.goalY - mouse.y) * 0.05;
@@ -315,7 +370,7 @@ const run = () => {
     question.mix = question.mix.map((v, i) => ease(v, i === question.answer ? 1 : 0, 0.04, seconds));
     skills.light = skills.light.map((v, i) => ease(v, i === skills.selected ? 1 : 0, 0.012, seconds));
     steps.light = steps.light.map((v, i) => ease(v, steps.target(i), 0.01, seconds));
-    if (to.shape === 'loop' && progress > 0.93 && !calm) {
+    if (to.shape === 'loop' && progress > 0.93 && !motion.paused) {
       runner = ((runner + seconds * (0.055 + 0.05 * skills.light[5])) % 1) + 1;
       nextSkillAfter(seconds);
     }
@@ -326,12 +381,14 @@ const run = () => {
     drawSky(a, b);
     drawDots(a, b, ground);
     pinNames(b, ground);
-    requestAnimationFrame(frame);
   };
 
   resize();
   new ResizeObserver(resize).observe(canvas);
   addEventListener('resize', resize);
+  addEventListener('hashchange', resize); // the skills picture can only be measured while Home is open
+  document.fonts.ready.then(resize);
+  setTimeout(wake, 5000); // everything is loaded by then
   portraitSize.screenPixels = 2.6 * poseOf({ shape: 'face', spot: 'faceRight' }, 0).place[2] * 0.3271 * screen.height * screen.density; // prettier-ignore
   PRELOAD.forEach((shape, i) => setTimeout(() => bufferOf(shape), 500 + i * 160));
   requestAnimationFrame(frame);

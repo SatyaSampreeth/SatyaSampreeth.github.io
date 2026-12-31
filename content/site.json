@@ -58,13 +58,13 @@
       {
         "id": "infrastructure",
         "name": "Cloud and infrastructure",
-        "line": "I build cloud environments as code, so they can be reviewed, repeated and recovered.",
+        "line": "I write cloud environments as code. Changes get reviewed first, and a broken environment can be rebuilt.",
         "tools": "AWS, Azure, Kubernetes, Docker, Terraform, CloudFormation"
       },
       {
         "id": "pipelines",
         "name": "CI/CD pipelines",
-        "line": "I build shared pipeline templates, so teams don't start from zero and one fix reaches everyone.",
+        "line": "Teams start from my shared pipeline templates. When I fix something in a template, every team gets the fix.",
         "tools": "Azure DevOps, GitHub Enterprise, Jenkins, GitLab CI, Helm"
       },
       {
@@ -76,19 +76,19 @@
       {
         "id": "platform",
         "name": "Platform engineering",
-        "line": "I give teams templates, guides and self-service, so the safe way is also the easy way.",
+        "line": "I give teams templates, guides and self-service. Doing it the safe way should take less work.",
         "tools": "Azure API Management, Azure DevOps, ServiceNow"
       },
       {
         "id": "monitoring",
         "name": "Monitoring and observability",
-        "line": "I turn logs and metrics into early warnings, so problems are found before users find them.",
+        "line": "I turn logs and metrics into early warnings, so we hear about a problem before users do.",
         "tools": "Prometheus, Grafana, Splunk, ELK, CloudWatch, Python"
       },
       {
         "id": "reliability",
         "name": "Reliability (SRE)",
-        "line": "I set clear targets for healthy services, plan for failure and fix what keeps breaking.",
+        "line": "I set targets for what healthy looks like, plan for failure, and fix the things that keep breaking.",
         "tools": "SLIs and SLOs, blue/green releases, failover, runbooks"
       }
     ]
@@ -241,7 +241,7 @@
   "about": {
     "title": "About me",
     "story": [
-      "I studied information technology in India and data science in Texas. Since then I've worked in healthcare, payments and enterprise platforms, always on the side that keeps software moving safely.",
+      "I studied information technology in India and data science in Texas. Since then I've worked in healthcare, payments and enterprise platforms.",
       "I'm also working on a doctorate in computer science, because I want to teach in higher education and stay hands-on."
     ],
     "groups": [

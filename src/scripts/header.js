@@ -5,7 +5,10 @@ const mode = find('#mode');
 const menu = find('#menu');
 const links = find('#links');
 
-const nameMode = () => mode.setAttribute('aria-label', isLight() ? 'Switch to dark mode' : 'Switch to light mode');
+const nameMode = () => {
+  mode.title = isLight() ? 'Switch to dark mode' : 'Switch to light mode';
+  mode.setAttribute('aria-label', mode.title);
+};
 nameMode();
 mode.addEventListener('click', () => {
   root.dataset.mode = isLight() ? 'dark' : 'light';

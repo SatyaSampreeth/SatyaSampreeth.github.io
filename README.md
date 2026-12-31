@@ -26,10 +26,10 @@ The file that was built and tested is the exact file that goes live. The steps a
 
 ## What it's made of
 
-- **Plain HTML, CSS and JavaScript.** No framework, and nothing loaded from other sites. The tools in `package.json` are only for checking.
-- **42,000 dots** (20,000 on a phone), drawn with WebGL, that move from one picture to the next.
-- **All words in one file**, [`content/site.json`](content/site.json), so changing the site doesn't mean changing code.
-- **It still works** with a keyboard, with less motion, without WebGL, and you can read it without JavaScript.
+- Plain HTML, CSS and JavaScript. There is no framework, and nothing is loaded from other sites. The tools in `package.json` are only for checking.
+- 42,000 dots (20,000 on a phone), drawn with WebGL, that move from one picture to the next. Slow devices get fewer.
+- All words in one file, [`content/site.json`](content/site.json), so I can change the text without touching code.
+- A pause button for everything that moves. The site also works with a keyboard, at 400% zoom, without WebGL, and you can read it without JavaScript.
 
 ## Run it
 
@@ -44,14 +44,14 @@ npm test
 
 ## Where things are
 
-| Folder                        | What's in it                                                                                                                     |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `content/`                    | The words                                                                                                                        |
-| `src/page.mjs`                | Turns the words into the page                                                                                                    |
-| `src/styles/`, `src/scripts/` | How it looks and behaves. `scripts/dots/` draws the pictures                                                                     |
-| `tools/`                      | The build, the content rules and a small local server                                                                            |
-| `tests/`                      | What a visitor should always be able to do                                                                                       |
-| `docs/`                       | [The plan](docs/plan.md), [why it's built this way](docs/architecture.md) and [how to change, release and undo](docs/runbook.md) |
+| Folder                        | What's in it                                                                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `content/`                    | The words                                                                                                                                                          |
+| `src/page.mjs`                | Turns the words into the page                                                                                                                                      |
+| `src/styles/`, `src/scripts/` | How it looks and behaves. `scripts/dots/` draws the pictures                                                                                                       |
+| `tools/`                      | The build, the content rules and a small local server                                                                                                              |
+| `tests/`                      | What a visitor should always be able to do                                                                                                                         |
+| `docs/`                       | [The plan](docs/plan.md), [why it's built this way](docs/architecture.md), [who checks what](docs/roles.md) and [how to change, release and undo](docs/runbook.md) |
 
 I built this with Claude as my coding assistant. I decide what goes in, and nothing goes live until I approve it.
 

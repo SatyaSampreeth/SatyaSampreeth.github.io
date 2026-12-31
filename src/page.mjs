@@ -10,9 +10,14 @@ const SUN =
   '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
 const MOON =
   '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2z"/></svg>';
+const PAUSE = '<svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>';
+const PLAY = '<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 const MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>';
 
-/** The browser may only load what this site serves itself. No outside scripts, styles, fonts or calls. */
+/**
+ * The browser may only load what this site serves itself. No outside scripts, styles, fonts or calls.
+ * The last two lines also forbid scripts from turning text into code (Trusted Types).
+ */
 const CSP = [
   "default-src 'none'",
   "script-src 'self'",
@@ -22,9 +27,11 @@ const CSP = [
   "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
+  "require-trusted-types-for 'script'",
+  "trusted-types 'none'",
 ].join('; ');
 
-const head = ({ site, contact }) => {
+const head = ({ site, contact }, { assets, modules }) => {
   const person = {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -51,11 +58,12 @@ const head = ({ site, contact }) => {
 <meta property="og:image:alt" content="Portrait of ${e(site.name)} made of dots of light">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles/site.css">
-<script src="scripts/theme.js"></script>
-<script type="module" src="scripts/main.js"></script>
+<link rel="preload" href="${assets}/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${assets}/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${assets}/styles/site.css">
+<script src="${assets}/scripts/theme.js"></script>
+${each(modules, (module) => `<link rel="modulepreload" href="${assets}/scripts/${module}">`)}
+<script type="module" src="${assets}/scripts/main.js"></script>
 <script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`;
 };
 
@@ -69,6 +77,7 @@ const header = ({ site, contact }) => `<div id="progress" aria-hidden="true"></d
 ${contact.resume ? `<a href="${e(contact.resume)}" download>Résumé</a>` : ''}
 <a id="contact-link" href="#home/contact">Contact</a>
 </nav>
+<button id="motion" type="button" aria-label="Pause motion">${PAUSE}${PLAY}</button>
 <button id="mode" type="button" aria-label="Switch to light mode">${SUN}${MOON}</button>
 <button id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links">${MENU}</button>
 </div></header>`;
@@ -133,7 +142,7 @@ const home = (content) => {
 <ol class="jobs">${each(
     summary.steps,
     (step, i) => `<li><a href="#work/${step.job}" data-step="${summary.steps.length - 1 - i}">
-<span class="when">${e(step.when)}</span><span><b>${e(step.title)}</b><span class="note">${e(step.note)}</span></span></a></li>`,
+<span class="when">${e(step.when)}</span> <span><b>${e(step.title)}</b> <span class="note">${e(step.note)}</span></span></a></li>`,
   )}</ol>
 <div class="buttons"><a class="button main" href="#work">See my work</a><a class="button" href="#about">More about me</a></div></div>
 <div class="stage"></div></div>
@@ -142,12 +151,13 @@ ${each([...summary.steps].reverse(), (step) => `<span class="pin step-pin" aria-
 
 <section id="skills" data-scene="loop" data-spot="loop" data-warmth=".45">
 <div class="wrap heading"><div><h2>${e(skills.title)}</h2><p class="line">${e(skills.line)}</p><p class="hint">${e(skills.hint)}</p></div>
-<div id="skill"><h3 id="skill-name">${e(skills.list[0].name)}</h3><p id="skill-line">${e(skills.list[0].line)}</p><p id="skill-tools">${e(skills.list[0].tools)}</p><a class="text-link" id="skill-link" href="#work/${skills.list[0].id}">See this in my work</a></div></div>
-<div class="wrap"><div id="skill-buttons" role="group" aria-label="My skills. Press one to read about it.">${each(
+<div id="skill-buttons" role="group" aria-label="My skills. Press one to read about it.">${each(
     skills.list,
     (skill, i) =>
       `<button type="button" data-skill="${skill.id}" data-line="${e(skill.line)}" data-tools="${e(skill.tools)}" aria-pressed="${i === 0}">${e(skill.name)}</button>`,
-  )}</div></div></section>
+  )}</div>
+<div id="skill"><h3 id="skill-name">${e(skills.list[0].name)}</h3><p id="skill-line">${e(skills.list[0].line)}</p><p id="skill-tools">${e(skills.list[0].tools)}</p><a class="text-link" id="skill-link" href="#work/${skills.list[0].id}">See this in my work</a></div>
+</div></section>
 
 ${contactSection(content)}
 </div>`;
@@ -217,10 +227,10 @@ ${contactSection(content)}
 </div>`;
 };
 
-export const renderPage = (content) => `<!DOCTYPE html>
-<html lang="en" data-mode="dark" class="no-dots">
+export const renderPage = (content, files) => `<!DOCTYPE html>
+<html lang="en" data-mode="dark" class="no-dots plain-skills">
 <head>
-${head(content)}
+${head(content, files)}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -235,7 +245,7 @@ ${about(content)}
 </html>
 `;
 
-export const renderNotFound = ({ site }) => `<!DOCTYPE html>
+export const renderNotFound = ({ site }, { assets }) => `<!DOCTYPE html>
 <html lang="en" data-mode="dark">
 <head>
 <meta charset="utf-8">
@@ -244,8 +254,8 @@ export const renderNotFound = ({ site }) => `<!DOCTYPE html>
 <meta name="robots" content="noindex">
 <title>Page not found, ${e(site.name)}</title>
 <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/styles/site.css">
-<script src="/scripts/theme.js"></script>
+<link rel="stylesheet" href="/${assets}/styles/site.css">
+<script src="/${assets}/scripts/theme.js"></script>
 </head>
 <body>
 <main class="not-found wrap"><h1>This page doesn't exist</h1><p>The link may be old or mistyped.</p><a class="button main" href="/">Go to the home page</a></main>
