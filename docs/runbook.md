@@ -13,10 +13,6 @@
 
 Copy an entry in `work.jobs[].projects`. `picture` is the name of a drawing in `src/scripts/dots/pictures.js`. `skills` decides which filters show it.
 
-## Add my résumé
-
-Put the PDF in `content/`, then set `contact.resume` to its file name. The buttons appear by themselves. Check first that the PDF has no phone number, home address or client names.
-
 ## Add a paper
 
 Add an entry under Research in `about.groups`. Only add papers that people can find and read online.

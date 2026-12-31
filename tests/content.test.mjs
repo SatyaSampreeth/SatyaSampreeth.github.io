@@ -50,8 +50,8 @@ test('the documents are written plainly too', async () => {
   }
 });
 
-test('the résumé button only shows when there is a file', () => {
-  assert.equal(html.includes('Résumé'), Boolean(content.contact.resume));
+test('the site links to its own code', () => {
+  assert.ok(html.includes(`href="${content.contact.code}"`));
 });
 
 test('the page loads nothing from other sites', () => {

@@ -12,7 +12,7 @@
     "linkedin": "https://www.linkedin.com/in/b-sampreeth/",
     "github": "https://github.com/SatyaSampreeth",
     "researchgate": "https://www.researchgate.net/profile/Satya-Boppudi",
-    "resume": null,
+    "code": "https://github.com/SatyaSampreeth/SatyaSampreeth.github.io",
     "title": "Let's talk",
     "text": "Have a cloud, pipeline or platform problem worth making boring? I'd like to hear about it."
   },
@@ -226,7 +226,9 @@
         "It's open to the whole internet",
         "And nobody would notice"
       ],
-      "note": "A made-up file. Move the light over it to see what a security check sees."
+      "note": "A made-up file. Move the light over it to see what a security check sees.",
+      "proof": "This site is checked too. Every change is tested and scanned, and nothing goes live until I approve it.",
+      "proofLink": "See the code and the pipeline"
     },
     "exploring": {
       "label": "What I'm exploring next",

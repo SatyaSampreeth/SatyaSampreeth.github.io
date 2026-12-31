@@ -67,14 +67,13 @@ ${each(modules, (module) => `<link rel="modulepreload" href="${assets}/scripts/$
 <script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`;
 };
 
-const header = ({ site, contact }) => `<div id="progress" aria-hidden="true"></div>
+const header = ({ site }) => `<div id="progress" aria-hidden="true"></div>
 <header id="header"><div class="wrap">
 <a class="brand" href="#home">${e(site.name)}</a>
 <nav id="links" aria-label="Main">
 <a data-page="home" href="#home">Home</a>
 <a data-page="work" href="#work">Work</a>
 <a data-page="about" href="#about">About</a>
-${contact.resume ? `<a href="${e(contact.resume)}" download>Résumé</a>` : ''}
 <a id="contact-link" href="#home/contact">Contact</a>
 </nav>
 <button id="motion" type="button" aria-label="Pause motion">${PAUSE}${PLAY}</button>
@@ -93,7 +92,6 @@ const contactSection = ({
 <a class="button main" href="mailto:${e(contact.email)}">Email me</a>
 <a class="button" href="${e(contact.linkedin)}">LinkedIn</a>
 <a class="button" href="${e(contact.github)}">GitHub</a>
-${contact.resume ? `<a class="button" href="${e(contact.resume)}" download>Résumé</a>` : ''}
 </div>
 <p class="mail">${e(contact.email)} <button class="text-link" type="button" data-copy="${e(contact.email)}">Copy</button></p>
 </div></div>
@@ -164,7 +162,7 @@ ${contactSection(content)}
 };
 
 const work = (content) => {
-  const { work: w, skills } = content;
+  const { work: w, skills, contact } = content;
   const { scanner, exploring } = w;
   const list = (lines) => `<ul>${lines.map((line) => `<li>${e(line)}</li>`).join('')}</ul>`;
   const last = exploring.answers.length - 1;
@@ -193,6 +191,7 @@ ${each(w.jobs, (job) =>
 <div id="lens" aria-hidden="true"></div>
 <div class="layer found"><strong>${e(scanner.foundTitle)}</strong>${list(scanner.found)}</div></div>
 <div class="foot"><button class="button" id="scan-all" type="button" aria-pressed="false">Scan everything</button><span>${e(scanner.note)}</span></div>
+<p class="proof">${e(scanner.proof)} <a class="text-link" href="${e(contact.code)}">${e(scanner.proofLink)}</a></p>
 </div></section>
 
 <section id="exploring" data-scene="stream" data-spot="stream" data-warmth=".7"><div class="wrap">
