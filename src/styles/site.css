@@ -1108,6 +1108,10 @@ html.plain-skills #skill-buttons button {
   font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
   line-height: 1.5;
 }
+/* room to press, above and below the words */
+#press a {
+  padding-block: 5px;
+}
 #press li span:not(.sr-only) {
   display: block;
   margin-top: 4px;
