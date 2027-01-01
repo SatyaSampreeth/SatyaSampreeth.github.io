@@ -41,7 +41,6 @@ const scripts = join(root, 'src/scripts');
 const modules = (await filesIn(scripts))
   .map((file) => relative(scripts, file).replaceAll('\\', '/'))
   .filter((name) => !['theme.js', 'main.js'].includes(name));
-if (content.contact.resume) await cp(join(root, 'content', content.contact.resume), join(dist, content.contact.resume));
 
 const { url } = content.site;
 await writeFile(join(dist, 'index.html'), renderPage(content, { assets, modules }));

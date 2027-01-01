@@ -6,7 +6,7 @@
 //   #about/contact        the contact section of a page
 import { closeMenu, showProgress } from './header.js';
 import { filterProjects, isJob, isSkill, whenFiltered } from './projects.js';
-import { find, findAll, root } from './dom.js';
+import { find, findAll } from './dom.js';
 
 const PAGES = ['home', 'work', 'about'];
 
@@ -19,13 +19,11 @@ const siteTitle = document.title;
 const siteName = find('.brand').textContent;
 const lastPosition = {}; // where the visitor was, per address, so Back returns there
 let address = '';
-let cameFromClick = true;
+let clicked = ''; // the address of the link just pressed. Any other change is Back or Forward
 let started = false;
 
 const scrollToY = (y, smooth) => {
-  if (!smooth) root.style.scrollBehavior = 'auto';
-  scrollTo(0, y);
-  root.style.scrollBehavior = '';
+  scrollTo({ top: y, behavior: smooth ? 'auto' : 'instant' }); // auto follows the style sheet, which glides
 };
 
 /** Moves the keyboard and screen reader to a heading, so they continue from there and hear where they are. */
@@ -56,11 +54,11 @@ const show = () => {
   const [name, place] = next.slice(1).split('/');
   const page = PAGES.includes(name) ? name : 'home';
   const samePage = page === pages.open;
-  const goingBack = !cameFromClick;
+  const goingBack = started && next !== clicked;
 
   if (address) lastPosition[address] = scrollY;
   address = next;
-  cameFromClick = false;
+  if (!goingBack) clicked = '';
   closeMenu();
   if (!samePage) openView(page);
   if (page === 'work' && place !== 'contact') filterProjects(isSkill(place) ? place : '');
@@ -94,7 +92,7 @@ export const startPages = () => {
       focusOn(find('.view:not([hidden]) h1'));
       return;
     }
-    cameFromClick = true;
+    clicked = link.hash;
     if (link.hash !== (location.hash || '#home')) return;
     event.preventDefault(); // same address again: the browser would do nothing, so go there ourselves
     show();

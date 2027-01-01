@@ -12,7 +12,7 @@
     "linkedin": "https://www.linkedin.com/in/b-sampreeth/",
     "github": "https://github.com/SatyaSampreeth",
     "researchgate": "https://www.researchgate.net/profile/Satya-Boppudi",
-    "resume": null,
+    "code": "https://github.com/SatyaSampreeth/SatyaSampreeth.github.io",
     "title": "Let's talk",
     "text": "Have a cloud, pipeline or platform problem worth making boring? I'd like to hear about it."
   },
@@ -64,7 +64,7 @@
       {
         "id": "pipelines",
         "name": "CI/CD pipelines",
-        "line": "Teams start from my shared pipeline templates. When I fix something in a template, every team gets the fix.",
+        "line": "Teams start from my shared pipeline templates. When I fix one, every team that uses it gets the fix.",
         "tools": "Azure DevOps, GitHub Enterprise, Jenkins, GitLab CI, Helm"
       },
       {
@@ -82,7 +82,7 @@
       {
         "id": "monitoring",
         "name": "Monitoring and observability",
-        "line": "I turn logs and metrics into early warnings, so we hear about a problem before users do.",
+        "line": "I turn logs and metrics into early warnings, to catch problems before they become incidents.",
         "tools": "Prometheus, Grafana, Splunk, ELK, CloudWatch, Python"
       },
       {
@@ -123,7 +123,7 @@
             "title": "A record for every change",
             "skills": ["platform", "security"],
             "problem": "Audits ask who changed what, and why. Digging that up later is slow.",
-            "did": "With the ServiceNow team, I made every production release open its own change request and close it when the work is done.",
+            "did": "With the ServiceNow team, I made every release through the shared pipeline open its own change request and close it when the work is done.",
             "tools": "ServiceNow, Azure DevOps"
           },
           {
@@ -226,7 +226,9 @@
         "It's open to the whole internet",
         "And nobody would notice"
       ],
-      "note": "A made-up file. Move the light over it to see what a security check sees."
+      "note": "A made-up file. Move the light over it to see what a security check sees.",
+      "proof": "This site is checked too. Every change is tested and scanned, and nothing goes live until I approve it.",
+      "proofLink": "See the code and the pipeline"
     },
     "exploring": {
       "label": "What I'm exploring next",
@@ -242,7 +244,7 @@
     "title": "About me",
     "story": [
       "I studied information technology in India and data science in Texas. Since then I've worked in healthcare, payments and enterprise platforms.",
-      "I'm also working on a doctorate in computer science, because I want to teach in higher education and stay hands-on."
+      "I'm also working on a Doctor of Education (Ed.D.) in Computer Science, because I want to teach in higher education and stay hands-on."
     ],
     "groups": [
       {
@@ -251,7 +253,7 @@
         "rows": [
           {
             "picture": "cap",
-            "title": "Doctorate in Computer Science, in progress",
+            "title": "Doctor of Education (Ed.D.) in Computer Science, in progress",
             "text": "Judson University. My research looks at who is responsible when AI agents help deliver software."
           },
           {

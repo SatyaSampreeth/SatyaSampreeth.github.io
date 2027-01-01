@@ -105,14 +105,16 @@ const run = () => {
   const loop = { x: 0, y: 0, size: 1 };
   const heading = find('#skills .heading');
   const highContrast = matchMedia('(forced-colors: active)'); // Windows hides the picture then
+  let tallest = 0; // the words change with each skill, so leave room for the longest seen so far
   const fitLoop = () => {
     root.classList.remove('plain-skills');
-    const wordsEnd = parseFloat(getComputedStyle(heading).top) + heading.offsetHeight;
+    tallest = Math.max(tallest, heading.offsetHeight);
+    const wordsEnd = parseFloat(getComputedStyle(heading).top) + tallest;
     const room = ((screen.height - wordsEnd) / screen.height) * 2 * HALF_HEIGHT;
     // how tall the picture is with its names, its largest size, and where its lowest point sits
     const [tall, largest, smallest, low, bottom] = screen.wide
       ? [2.52, 0.8, 0.44, 1.13, -1.364]
-      : [3.95, 0.4, 0.3, 2.18, -1.45];
+      : [4.2, 0.4, 0.282, 2.18, -1.45];
     loop.size = Math.min(largest, room / tall, screen.wide ? (HALF_HEIGHT * screen.width) / screen.height / 3.1 : 1);
     loop.y = bottom + low * loop.size;
     root.classList.toggle('plain-skills', highContrast.matches || room / tall < smallest);
@@ -126,6 +128,7 @@ const run = () => {
     canvas.width = screen.width * screen.density;
     canvas.height = screen.height * screen.density;
     gl.viewport(0, 0, canvas.width, canvas.height);
+    tallest = 0;
     if (pages.open === 'home') fitLoop();
   };
 
@@ -140,16 +143,26 @@ const run = () => {
     { passive: true },
   );
 
-  /** Which scene should be on screen now: the last section whose top has passed the middle. */
+  /** How far up the screen a section must be before its picture starts. The skills wait for their words to settle. */
+  const startsAt = ({ shape }) => innerHeight * (shape === 'loop' ? 0.2 : 0.56);
+
+  /** The contact portrait waits until the words of the section before it are out of its way. */
+  const tooEarly = ({ element }) =>
+    element.classList.contains('contact') &&
+    element.getBoundingClientRect().top > innerHeight * 0.2 &&
+    scrollY + innerHeight < root.scrollHeight - 4;
+
+  /** Which scene should be on screen now: the last section that has come up far enough. */
   const sceneNow = () => {
     let current = pages.scenes[0];
     for (const scene of pages.scenes) {
       if (scene.element.hidden) continue;
-      if (current.element.hidden || scene.element.getBoundingClientRect().top < innerHeight * 0.56) current = scene;
+      if (current.element.hidden || scene.element.getBoundingClientRect().top < startsAt(scene)) current = scene;
     }
     const { element, shape, spot = 'stars', warmth } = current;
     // when the picture would sit behind the words, show only stars
     const crowded =
+      tooEarly(current) ||
       (shape === 'loop' && root.classList.contains('plain-skills')) ||
       (screen.low && (shape === 'stream' || (!screen.wide && shape !== 'picture')));
     if (crowded) return { shape: 'stars', spot: 'stars', warmth, key: `stars ${element.id} ${pages.open}` };
@@ -293,10 +306,17 @@ const run = () => {
     gl.drawArrays(gl.POINTS, 0, portrait ? DOTS : quality.dots);
   };
 
+  /** The names may show only while the words above them stand still and the next section is still below. */
+  const skillsAlone = () => {
+    const { top } = heading.getBoundingClientRect();
+    const { bottom } = heading.closest('section').getBoundingClientRect();
+    return top <= parseFloat(getComputedStyle(heading).top) + 2 && bottom > innerHeight - 40;
+  };
+
   const pinNames = (pose, ground) => {
     const settled = progress > 0.93;
 
-    const onSkills = to.shape === 'loop' && settled;
+    const onSkills = to.shape === 'loop' && settled && skillsAlone();
     skills.box.classList.toggle('placed', onSkills);
     if (onSkills) {
       const spots = (screen.wide ? SKILL_NAMES.wide : SKILL_NAMES.phone)(ground);
@@ -385,6 +405,10 @@ const run = () => {
 
   resize();
   new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(() => {
+    const plain = root.classList.contains('plain-skills');
+    if (pages.open === 'home' && !plain && heading.offsetHeight > tallest) fitLoop();
+  }).observe(heading);
   addEventListener('resize', resize);
   addEventListener('hashchange', resize); // the skills picture can only be measured while Home is open
   document.fonts.ready.then(resize);

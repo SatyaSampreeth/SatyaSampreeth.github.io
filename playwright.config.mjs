@@ -17,7 +17,9 @@ const others = [
 export default defineConfig({
   testDir: 'tests',
   testMatch: '*.spec.mjs',
-  timeout: 60_000,
+  // GitHub's machines have no graphics card, so the dots move slowly there and need more time
+  timeout: process.env.CI ? 150_000 : 60_000,
+  expect: { timeout: process.env.CI ? 20_000 : 5_000 },
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : 3,
   forbidOnly: Boolean(process.env.CI),

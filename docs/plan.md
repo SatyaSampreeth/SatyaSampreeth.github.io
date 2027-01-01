@@ -26,7 +26,6 @@ One link that shows, in the first two screens, who I am, what I do and how to re
 
 ## Not in version 1
 
-- Résumé download, until the public PDF is ready. The button appears when the file is added.
 - More papers. Each one needs a public link first. Until then, the page links to my full list on ResearchGate.
 - Personal projects, until the first one is finished.
 - AI chat. It needs a small outside service, so it gets its own plan.

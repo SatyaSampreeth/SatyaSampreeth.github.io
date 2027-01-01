@@ -21,7 +21,7 @@ export const SPOTS = {
   faceRight: { wide: [1.2, -0.1, 1.13], phone: [0, -1.02, 0.6], tilt: 0, turn: -0.06, sway: 0.18 },
   faceLeft: { wide: [-1.22, -0.1, 1.13], phone: [0, -1.06, 0.56], tilt: 0, turn: 0.1, sway: 0.18 },
   loop: { wide: [0, -0.46, 0.8], phone: [0, -0.58, 0.4], tilt: 0.17, turn: 0, sway: 0.09 },
-  stream: { wide: [0, -0.9, 1], phone: [0, -0.66, 0.62], tilt: 0.06, turn: 0, sway: 0.05 },
+  stream: { wide: [0, -0.9, 1], phone: [0, -0.92, 0.62], tilt: 0.06, turn: 0, sway: 0.05 },
   globe: { wide: [1.24, -0.02, 1.12], phone: [0, -0.82, 0.56], tilt: 0.36, turn: 0, sway: 0 },
   stars: { wide: [0, 0, 1], phone: [0, 0, 1], tilt: 0, turn: 0, sway: 0 },
 };

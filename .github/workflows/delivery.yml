@@ -46,7 +46,7 @@ jobs:
     name: Test in a browser
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:

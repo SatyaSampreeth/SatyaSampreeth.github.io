@@ -68,7 +68,7 @@ const measure = async ({ png, lines, scale }) => {
 
 for (const mode of ['dark', 'light'])
   test(`text stands out from the dots, ${mode} mode`, async ({ page, context }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(480_000);
     await page.addInitScript((value) => {
       localStorage.setItem('mode', value);
       localStorage.setItem('motion', 'paused');
@@ -88,8 +88,7 @@ for (const mode of ['dark', 'light'])
       for (let y = 0; y < total - 10; y += height * 0.8) {
         await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
         await page.waitForTimeout(700);
-        const lines = await page.evaluate(readText);
-        checked += lines.length;
+        const before = await page.evaluate(readText);
         await page.evaluate((css) => {
           const sheet = new CSSStyleSheet();
           sheet.replaceSync(css);
@@ -97,6 +96,11 @@ for (const mode of ['dark', 'light'])
         }, HIDE_TEXT);
         const png = (await page.screenshot()).toString('base64');
         await page.evaluate(() => (document.adoptedStyleSheets = []));
+        // names on the picture can come or go while a slow machine takes the photo: measure only what stayed
+        const place = ({ text, left, top }) => `${text} ${Math.round(left)} ${Math.round(top)}`;
+        const after = new Set((await page.evaluate(readText)).map(place));
+        const lines = before.filter((line) => after.has(place(line)));
+        checked += lines.length;
         for (const problem of await lab.evaluate(measure, { png, lines, scale })) problems.add(`${name}: ${problem}`);
       }
     }
