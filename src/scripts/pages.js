@@ -6,7 +6,7 @@
 //   #about/contact        the contact section of a page
 import { closeMenu, showProgress } from './header.js';
 import { filterProjects, isJob, isSkill, whenFiltered } from './projects.js';
-import { find, findAll, root } from './dom.js';
+import { find, findAll } from './dom.js';
 
 const PAGES = ['home', 'work', 'about'];
 
@@ -23,9 +23,7 @@ let clicked = ''; // the address of the link just pressed. Any other change is B
 let started = false;
 
 const scrollToY = (y, smooth) => {
-  if (!smooth) root.style.scrollBehavior = 'auto';
-  scrollTo(0, y);
-  root.style.scrollBehavior = '';
+  scrollTo({ top: y, behavior: smooth ? 'auto' : 'instant' }); // auto follows the style sheet, which glides
 };
 
 /** Moves the keyboard and screen reader to a heading, so they continue from there and hear where they are. */
