@@ -34,8 +34,10 @@ for (const folder of FOLDERS)
     fingerprint.update(relative(root, file)).update(await readFile(file));
 const assets = `v-${fingerprint.digest('hex').slice(0, 10)}`;
 for (const folder of FOLDERS) await cp(join(root, 'src', folder), join(dist, assets, folder), { recursive: true });
-// These two keep one address for good, because other sites remember them.
-for (const file of ['favicon.svg', 'share.jpg']) await cp(join(root, 'src/images', file), join(dist, 'images', file));
+// These keep one address for good, because other sites remember them.
+await cp(join(root, 'src/images/favicon.ico'), join(dist, 'favicon.ico'));
+for (const file of ['favicon.svg', 'apple-touch-icon.png', 'share.jpg'])
+  await cp(join(root, 'src/images', file), join(dist, 'images', file));
 
 const scripts = join(root, 'src/scripts');
 const modules = (await filesIn(scripts))

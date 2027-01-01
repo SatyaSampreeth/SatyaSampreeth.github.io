@@ -1,40 +1,34 @@
 // Rows that open (used on Work and About), and the skill filter on the Work page.
 import { find, findAll, press } from './dom.js';
 
-const narrow = matchMedia('(max-width: 900px)');
-const groups = findAll('.group').map((element) => ({
-  element,
-  stage: find('.stage', element), // the box the picture is drawn in
-  rows: findAll('.row', element),
-  current: find('.row.open', element),
-}));
-
-/** The picture for a group is the one of the row opened last. */
-export const pictureOf = (element) => {
-  const group = groups.find((g) => g.element === element);
-  return { picture: group.current.dataset.picture, stage: group.stage };
+const rows = findAll('.row');
+const buttonOf = (row) => find('h3 button', row);
+const isOpen = (row) => row.classList.contains('open');
+const setOpen = (row, open) => {
+  row.classList.toggle('open', open);
+  buttonOf(row).setAttribute('aria-expanded', open);
 };
 
-/** On a wide screen the picture sits beside the rows. On a phone it sits inside the open row. */
-const placeStage = ({ element, stage, current }) =>
-  (narrow.matches ? find('.slot', current) : find('.rail', element)).append(stage);
-
-const openRow = (group, row) => {
-  group.rows.forEach((other) => {
-    other.classList.toggle('open', other === row);
-    find('button', other).setAttribute('aria-expanded', other === row);
-  });
-  if (row) group.current = row;
-  placeStage(group);
+/** The picture of the open row on this page, and the box it is drawn in. Nothing open means no picture. */
+export const openPicture = () => {
+  const row = rows.find((one) => isOpen(one) && one.offsetParent);
+  return row && { picture: row.dataset.picture, stage: find('.stage', row), key: buttonOf(row).textContent };
 };
 
-groups.forEach((group) => {
-  placeStage(group);
-  group.rows.forEach((row) =>
-    find('h3 button', row).addEventListener('click', () => openRow(group, row.classList.contains('open') ? null : row)),
-  );
-});
-narrow.addEventListener('change', () => groups.forEach(placeStage));
+/** Opens one row and closes the others, without moving the row that was pressed. */
+const toggleRow = (row, open = !isOpen(row)) => {
+  const before = row.getBoundingClientRect().top;
+  for (const other of rows) {
+    if (other === row || !isOpen(other)) continue;
+    other.classList.add('at-once');
+    setOpen(other, false);
+  }
+  const moved = row.getBoundingClientRect().top - before;
+  if (moved) scrollBy({ top: moved, behavior: 'instant' });
+  rows.forEach((other) => other.classList.remove('at-once'));
+  setOpen(row, open);
+};
+rows.forEach((row) => buttonOf(row).addEventListener('click', () => toggleRow(row)));
 
 // --- the skill filter ---
 const filters = findAll('#filters button');
@@ -42,10 +36,20 @@ const status = find('#filter-status');
 let afterFilter = () => {};
 /** Lets pages.js keep the address in step with the chosen skill. */
 export const whenFiltered = (callback) => (afterFilter = callback);
-const jobs = groups.filter((group) => group.element.id.startsWith('job-'));
+const jobs = findAll('.group[id^="job-"]').map((element) => ({
+  id: element.id,
+  element,
+  rows: findAll('.row', element),
+}));
 
 export const isSkill = (name) => Boolean(name) && filters.some((button) => button.dataset.filter === name);
-export const isJob = (name) => jobs.some((job) => job.element.id === name);
+export const isJob = (name) => jobs.some((job) => job.id === name);
+
+/** A link to a job opens its first project, because the visitor chose that job. */
+export const openJob = (name) => {
+  const job = jobs.find(({ id }) => id === name);
+  if (!job.rows.some(isOpen)) toggleRow(job.rows[0], true);
+};
 
 export const filterProjects = (skill) => {
   const chosen = filters.find((button) => button.dataset.filter === skill);
@@ -55,11 +59,13 @@ export const filterProjects = (skill) => {
   row.scrollLeft = chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2;
   let count = 0;
   jobs.forEach((job) => {
-    job.rows.forEach((row) => (row.hidden = Boolean(skill) && !row.dataset.skills.split(' ').includes(skill)));
+    job.rows.forEach((row) => {
+      row.hidden = Boolean(skill) && !row.dataset.skills.split(' ').includes(skill);
+      if (row.hidden) setOpen(row, false);
+    });
     const visible = job.rows.filter((row) => !row.hidden);
     count += visible.length;
     job.element.hidden = visible.length === 0;
-    if (visible.length) openRow(job, visible.find((row) => row.classList.contains('open')) ?? visible[0]);
   });
   status.textContent = skill ? `${count} projects shown for ${chosen.textContent}` : '';
 };

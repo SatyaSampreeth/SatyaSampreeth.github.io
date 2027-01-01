@@ -6,6 +6,7 @@ const menu = find('#menu');
 const links = find('#links');
 
 const nameMode = () => {
+  find('meta[name="theme-color"]').content = isLight() ? '#f8f8ff' : '#070b22'; // the bar of a phone browser
   mode.title = isLight() ? 'Switch to dark mode' : 'Switch to light mode';
   mode.setAttribute('aria-label', mode.title);
 };
@@ -31,6 +32,10 @@ document.addEventListener('keydown', (event) => {
   menu.focus();
 });
 
+document.addEventListener('pointerdown', (event) => {
+  if (links.classList.contains('open') && !event.target.closest('#header')) closeMenu();
+});
+
 const progress = find('#progress');
 const header = find('#header');
 export const showProgress = () => {
@@ -54,6 +59,10 @@ findAll('[data-copy]').forEach((button) =>
     } catch {
       button.textContent = 'Select it to copy';
     }
-    setTimeout(() => (button.textContent = 'Copy'), 1800);
+    button.nextElementSibling.textContent = button.textContent; // read aloud
+    setTimeout(() => {
+      button.textContent = 'Copy';
+      button.nextElementSibling.textContent = '';
+    }, 1800);
   }),
 );

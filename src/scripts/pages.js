@@ -5,7 +5,7 @@
 //   #work/job-payments    a job on the Work page
 //   #about/contact        the contact section of a page
 import { closeMenu, showProgress } from './header.js';
-import { filterProjects, isJob, isSkill, whenFiltered } from './projects.js';
+import { filterProjects, isJob, isSkill, openJob, whenFiltered } from './projects.js';
 import { find, findAll } from './dom.js';
 
 const PAGES = ['home', 'work', 'about'];
@@ -16,7 +16,7 @@ export const pages = { open: '', scenes: [] };
 const views = findAll('.view');
 const contactLink = find('#contact-link');
 const siteTitle = document.title;
-const siteName = find('.brand').textContent;
+const siteName = siteTitle.split(',')[0];
 const lastPosition = {}; // where the visitor was, per address, so Back returns there
 let address = '';
 let clicked = ''; // the address of the link just pressed. Any other change is Back or Forward
@@ -65,7 +65,10 @@ const show = () => {
 
   let target = null;
   if (place === 'contact') target = find('.view:not([hidden]) [data-place="contact"]');
-  else if (page === 'work' && isJob(place)) target = document.getElementById(place);
+  else if (page === 'work' && isJob(place)) {
+    if (!goingBack) openJob(place);
+    target = document.getElementById(place);
+  }
 
   const top = target ? target.getBoundingClientRect().top + scrollY : 0;
   scrollToY(goingBack ? (lastPosition[next] ?? 0) : top, samePage && !goingBack);

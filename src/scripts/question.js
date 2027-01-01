@@ -3,8 +3,8 @@ import { find, findAll, press } from './dom.js';
 
 const buttons = findAll('[data-answer]');
 
-/** What the dots need to know: yes, no or it depends. `mix` blends from one answer to the next. */
-export const question = { answer: 2, mix: [0, 0, 1] };
+/** What the dots need to know: yes, no, it depends, or nothing yet (-1). `mix` blends between them. */
+export const question = { answer: -1, mix: [0, 0, 0] };
 
 buttons.forEach((button) =>
   button.addEventListener('click', () => {

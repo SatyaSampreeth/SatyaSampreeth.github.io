@@ -1,4 +1,4 @@
-// The pause button. Dots, the skills picture and the scanner all ask this file whether they may move.
+// The pause button. The dots and the skills picture ask this file whether they may move.
 import { find } from './dom.js';
 
 const button = find('#motion');

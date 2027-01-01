@@ -177,6 +177,27 @@ h2:focus {
 .text-link:hover {
   color: var(--accent);
 }
+/* links to other sites carry a small arrow */
+.out {
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.35em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* room for a thumb, without pushing the words apart */
+@media (pointer: coarse) {
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block: -9px;
+  }
+}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -536,10 +557,15 @@ html:not([data-motion='paused']) .play,
   max-width: 33em;
   color: var(--soft);
 }
-#skills .hint {
+#skills .hint,
+#skills .tap-hint {
   margin-top: 10px;
   font-size: 1rem;
   color: var(--quiet);
+}
+.tap-hint,
+.plain-skills #skills .tap-hint {
+  display: none;
 }
 #skill h3 {
   font-size: clamp(1.375rem, 2vw, 1.9375rem);
@@ -682,8 +708,9 @@ html.plain-skills #skill-buttons button {
 
 /* 6. Contact, the same on every page --------------------------------------- */
 .contact {
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: 74vh;
+  min-height: 74svh;
+  padding: 40px 0 70px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -717,7 +744,7 @@ html.plain-skills #skill-buttons button {
 .mail .text-link {
   background: none;
   border: 0;
-  padding: 6px 4px;
+  padding: 0 4px;
   margin-left: 8px;
   font-size: 1rem;
 }
@@ -732,8 +759,9 @@ html.plain-skills #skill-buttons button {
 }
 @media (max-width: 760px) {
   .contact {
+    min-height: 100svh;
     justify-content: flex-start;
-    padding-top: 104px;
+    padding: 104px 0 40svh; /* the portrait stands in the lower part */
   }
   .contact .text {
     width: 100%;
@@ -742,7 +770,9 @@ html.plain-skills #skill-buttons button {
     margin-top: 14px;
   }
   .contact .place {
-    display: none;
+    position: static;
+    margin-top: 14px;
+    text-align: left;
   }
 }
 
@@ -777,13 +807,7 @@ html.plain-skills #skill-buttons button {
 
 /* 7. Rows that open (projects, education, research, certificates) ---------- */
 .group {
-  padding: clamp(96px, 14vh, 150px) 0 clamp(50px, 9vh, 100px);
-  min-height: 100vh;
-}
-.group > .wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-  gap: clamp(30px, 5vw, 90px);
+  padding: clamp(70px, 11vh, 120px) 0 clamp(20px, 4vh, 44px);
 }
 .group .where {
   margin-top: 12px;
@@ -868,6 +892,25 @@ html.plain-skills #skill-buttons button {
   grid-template-rows: 1fr;
   visibility: visible;
 }
+.row.at-once .panel {
+  transition: none; /* another row was opened: this one closes without moving the page */
+}
+.panel > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 0 clamp(30px, 5vw, 90px);
+  align-items: center;
+}
+.panel .stage {
+  order: 2;
+  height: clamp(280px, 50vh, 470px);
+}
+.no-dots .panel > div {
+  grid-template-columns: minmax(0, 1fr);
+}
+.no-dots .panel .stage {
+  display: none;
+}
 .panel-text {
   padding: 2px 0 26px;
 }
@@ -896,29 +939,26 @@ html.plain-skills #skill-buttons button {
   color: var(--soft);
   max-width: 36em;
 }
-.rail .stage {
-  position: sticky;
-  top: 19vh;
-  height: 62vh;
-}
 @media (max-width: 900px) {
-  .group {
-    min-height: 0;
-  }
-  .group > .wrap {
+  .panel > div {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
   }
-  .rail {
-    display: none;
-  }
-  .slot .stage {
+  .panel .stage {
+    order: 0;
     height: min(34vh, 300px);
     margin-bottom: 14px;
   }
   .panel-text dl div {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+    gap: 2px;
+    padding: 9px 0;
+  }
+}
+/* without scripts nothing can be opened, so everything is */
+@media (scripting: none) {
+  .panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
   }
 }
 
@@ -974,96 +1014,37 @@ html.plain-skills #skill-buttons button {
   }
 }
 
-/* a round light: outside it you see the file, inside it you see the problems */
-#scanner {
-  min-height: 92vh;
-  display: flex;
-  align-items: center;
-  touch-action: pan-y;
-  overflow-x: clip;
-}
-#beam {
-  position: relative;
-  --x: 30%;
-  --y: 50%;
-  --r: clamp(110px, 14vw, 220px);
-}
-#beam .layer {
-  display: grid;
-  gap: clamp(20px, 4vh, 40px);
-}
-#beam strong {
-  display: block;
-  font-family: var(--title);
-  font-weight: 500;
-  letter-spacing: -0.055em;
-  line-height: 1.02;
-  font-size: clamp(1rem, 8.2vw, 8.875rem);
-}
-#beam ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  font-size: clamp(1.125rem, 1.9vw, 1.8125rem);
-  line-height: 1.6;
-  font-weight: 500;
-}
-#beam .plain {
-  color: var(--soft);
-  -webkit-mask: radial-gradient(circle var(--r) at var(--x) var(--y), transparent 82%, #000 100%);
-  mask: radial-gradient(circle var(--r) at var(--x) var(--y), transparent 82%, #000 100%);
-}
-#beam .found {
-  position: absolute;
-  inset: 0;
-  color: var(--accent);
-  -webkit-mask: radial-gradient(circle var(--r) at var(--x) var(--y), #000 82%, transparent 100%);
-  mask: radial-gradient(circle var(--r) at var(--x) var(--y), #000 82%, transparent 100%);
-}
-#lens {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: calc(var(--r) * 2);
-  height: calc(var(--r) * 2);
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 2px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  pointer-events: none;
-}
-#beam.all {
-  --r: 3000px;
-}
-#beam.all #lens {
-  opacity: 0;
-}
-#scanner .foot {
-  margin-top: clamp(24px, 5vh, 50px);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 26px;
-  align-items: center;
-  color: var(--quiet);
-}
-#scanner .proof {
-  margin-top: clamp(28px, 6vh, 60px);
+/* one line of proof after the projects */
+.proof {
+  margin-top: clamp(30px, 6vh, 64px);
+  padding-top: 26px;
   font-size: clamp(1.0625rem, 1.4vw, 1.375rem);
   line-height: 1.5;
-  max-width: 34em;
   color: var(--soft);
-}
-#scanner .proof .text-link {
-  display: inline-block;
-}
-#scan-all:not([aria-pressed='true'], :hover) {
-  color: var(--text);
 }
 
 #exploring {
-  min-height: 108vh;
-  min-height: 108svh;
-  padding-top: clamp(92px, 13vh, 150px);
+  padding: clamp(92px, 15vh, 160px) 0 clamp(60px, 11vh, 120px);
+}
+#exploring > .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: clamp(30px, 4vw, 70px);
+  align-items: center;
+}
+#exploring .stage {
+  height: min(58vh, 560px);
+}
+.no-dots #exploring .stage {
+  display: none;
+}
+@media (max-width: 900px) {
+  #exploring > .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #exploring .stage {
+    height: min(40vh, 320px);
+  }
 }
 #exploring .label {
   color: var(--accent);
@@ -1083,7 +1064,7 @@ html.plain-skills #skill-buttons button {
   font-size: clamp(1.125rem, 1.6vw, 1.5rem);
   font-weight: 500;
   max-width: 27em;
-  min-height: 3.2em;
+  min-height: 4.4em;
 }
 
 /* 9. About ----------------------------------------------------------------- */
@@ -1160,6 +1141,12 @@ html.plain-skills #skill-buttons button {
     margin-top: 24px;
   }
 }
+/* on a tall enough phone there is room to say that the names can be pressed */
+@media (max-width: 760px) and (min-height: 800px) {
+  .tap-hint {
+    display: block;
+  }
+}
 
 /* less motion, by the visitor's device or by the pause button */
 @media (prefers-reduced-motion: reduce) {
@@ -1216,15 +1203,13 @@ html.plain-skills #skill-buttons button {
   #links,
   .down,
   .hint,
-  .rail,
-  .slot,
+  .tap-hint,
+  .out,
   .stage,
   .pin,
   .next,
   #filters,
-  #scanner,
   #exploring,
-  #lens,
   #skill,
   .skip,
   .mail button {

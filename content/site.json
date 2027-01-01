@@ -1,9 +1,11 @@
 {
   "site": {
     "url": "https://satyasampreeth.github.io/",
-    "title": "S Boppudi, DevSecOps Platform Engineer",
+    "title": "Satya Boppudi, DevSecOps Platform Engineer",
     "description": "I help teams release software safely, from cloud setup to live monitoring. My work, projects, research and how to reach me.",
     "name": "S Boppudi",
+    "fullName": "Satya Boppudi",
+    "otherNames": ["S Boppudi", "Satya Sampreeth Boppudi"],
     "role": "DevSecOps Platform Engineer",
     "place": "San Antonio, Texas"
   },
@@ -91,7 +93,8 @@
         "line": "I set targets for what healthy looks like, plan for failure, and fix the things that keep breaking.",
         "tools": "SLIs and SLOs, blue/green releases, failover, runbooks"
       }
-    ]
+    ],
+    "tapHint": "Tap a name to stay on it."
   },
   "work": {
     "title": "My work",
@@ -215,29 +218,23 @@
         ]
       }
     ],
-    "scanner": {
-      "title": "Looks fine to me",
-      "lines": ["image: shop:latest", "password: summer2026", "run_as: root", "public: yes", "logs: off"],
-      "foundTitle": "Five ways in",
-      "found": [
-        "Which version? Nobody knows",
-        "A password anyone can read",
-        "It runs with full power",
-        "It's open to the whole internet",
-        "And nobody would notice"
-      ],
-      "note": "A made-up file. Move the light over it to see what a security check sees.",
-      "proof": "This site is checked too. Every change is tested and scanned, and nothing goes live until I approve it.",
-      "proofLink": "See the code and the pipeline"
+    "proof": {
+      "text": "This site is checked too. Every change is tested and scanned, and nothing goes live until I approve it.",
+      "link": "See the code and the pipeline"
     },
     "exploring": {
       "label": "What I'm exploring next",
       "question": "Would you let an AI agent deploy to production on its own?",
       "answers": [
         ["Yes", "Then the risky changes go live too, and nobody checked them."],
-        ["No", "Me neither, not on its own. But I'd happily let it find the problem and suggest the fix."],
+        [
+          "No",
+          "Fair. A person checking every deploy is the safest start. I'd still let it find the problem and suggest the fix."
+        ],
         ["It depends", "Same here. Small, safe changes flow. Risky ones wait at the gate until a person says yes."]
-      ]
+      ],
+      "prompt": "Pick an answer and watch what happens at the gate.",
+      "places": ["AI agent", "Gate", "Production"]
     }
   },
   "about": {
@@ -304,7 +301,8 @@
               ["Authors", "D. Yarra, S. Boppudi, S. Gowerneni, P. Kandepaneni"]
             ]
           }
-        ]
+        ],
+        "where": "Selected papers"
       },
       {
         "id": "certificates",
@@ -312,7 +310,7 @@
         "rows": [
           {
             "picture": "badge",
-            "title": "AWS Solutions Architect",
+            "title": "AWS Certified Solutions Architect – Professional",
             "text": "Designing systems on AWS that are secure, reliable and sensible on cost."
           },
           {
@@ -327,6 +325,7 @@
           }
         ]
       }
-    ]
+    ],
+    "schools": ["University of North Texas", "SASTRA University"]
   }
 }

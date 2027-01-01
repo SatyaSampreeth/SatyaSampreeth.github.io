@@ -129,22 +129,33 @@ export const shapes = {
     }
   },
 
-  /** Changes flowing to a gate. Part 0 is a safe change, 1 is a risky one, 2 is the gate. */
-  stream(put) {
-    const DOTS_PER_CHANGE = 16;
-    const gate = Math.floor(DOTS * 0.045);
-    for (let i = 0; i < gate; i++) put(spread() * 0.014, (i % 2 ? 1 : -1) * between(0.14, 0.62), spread() * 0.03, 2);
-    let start, y, z, part;
-    for (let i = 0; i < DOTS - gate; i++) {
-      const place = i % DOTS_PER_CHANGE;
-      if (place === 0) {
-        start = random();
-        y = spread() * 1.05;
-        z = spread();
-        part = random() < 0.15 ? 1 : 0;
-      }
-      put(start + place * 0.0011, y, z, part);
-    }
+  /**
+   * An AI agent sends changes through a gate to production. Parts: 0 the agent, 1 its eyes, 2 the gate,
+   * 3 the bar that closes it, 4 the person, 5 production, 6 the track, 20 and up the changes.
+   */
+  gate(put) {
+    const ring = (x, y, radius, part) => {
+      const q = random() * TURN;
+      return [x + Math.cos(q) * radius + jitter(), y + Math.sin(q) * radius + jitter(), spread() * 0.01, part];
+    };
+    const moved = ([x, y, z], dx, dy, part) => [x + dx, y + dy, z, part];
+    /** Moves a dot `along` the line between the two posts. */
+    const slant = ([x, y, z], along, dy, part) => [x + along * 0.72, y + dy, z + along * 0.69, part];
+    fill(put, [
+      [12, () => moved(box(0.36, 0.32, 0.26, 0.8), -1.1, 0.02, 0)], // head
+      [2, () => [-1.1 + jitter(), between(0.18, 0.3), jitter(), 0]], // antenna
+      [2, () => ring(-1.1, 0.33, 0.035, 1)],
+      [4, () => moved(ring(0, 0, random() * 0.04, 1), -1.1 + side() * 0.085, 0.05, 1)],
+      // the gate stands at an angle, so its bars can be seen
+      [12, () => slant(box(0.07, 0.86, 0.07, 0.85), side() * 0.29, 0.1, 2)],
+      [5, () => { const [x, y, z] = box(0.64, 0.07, 0.07, 0.85); return slant([0, y, z], x, 0.53, 2); }], // prettier-ignore
+      [9, () => { const [x, y, z] = box(0.5, 0.06, 0.03, 0.6); return slant([0, y, z], x, -0.16 + pick(3) * 0.17, 3); }], // prettier-ignore
+      [3, () => ring(0, 0.78, 0.065, 4)], // the person who decides
+      [5, () => { const q = random() * PI; return [Math.cos(q) * 0.12 + jitter(), 0.58 + Math.sin(q) * 0.11, jitter(), 4]; }], // prettier-ignore
+      [16, () => moved(box(0.42, 0.2, 0.34, 0.82), 1.1, -0.2 + pick(3) * 0.235, 5)],
+      [4, () => [between(-0.9, 0.88), -0.3 + jitter(), side() * 0.14 + jitter(), 6]],
+      [26, (_, i) => moved(box(0.13, 0.13, 0.13, 0.62), 0, 0, 20 + (i % 6))],
+    ]);
   },
 
   /**
