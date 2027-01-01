@@ -107,7 +107,7 @@ const contactSection = ({
 ${outside(contact.linkedin, 'LinkedIn', 'button')}
 ${outside(contact.github, 'GitHub', 'button')}
 </div>
-<p class="mail">${e(contact.email)} <button class="text-link" type="button" data-copy="${e(contact.email)}">Copy</button><span class="sr-only" role="status"></span></p>
+<p class="mail">${e(contact.email)}</p>
 </div></div>
 <p class="place wrap">${e(site.name)}, ${e(site.place)}</p></section>`;
 
@@ -227,6 +227,7 @@ ${each(a.groups, ({ id, title, where, rows: items, more }) =>
     more: more ? outside(contact[more[1]], more[0], 'text-link more') : '',
   }),
 )}
+<section id="press"><div class="wrap"><h2>${e(a.press.title)}</h2><p>${e(a.press.text)} ${outside(a.press.url, a.press.link, 'text-link')}</p></div></section>
 ${nextPage('#work', 'My work')}
 ${contactSection(content)}
 </div>`;

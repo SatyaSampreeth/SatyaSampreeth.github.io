@@ -326,6 +326,12 @@
         ]
       }
     ],
-    "schools": ["University of North Texas", "SASTRA University"]
+    "schools": ["University of North Texas", "SASTRA University"],
+    "press": {
+      "title": "In the press",
+      "text": "India.com wrote about my work on keeping the software supply chain safe.",
+      "link": "Read the article",
+      "url": "https://www.india.com/money/establishing-trust-into-devsecops-securing-the-modern-software-supply-chain-8508793"
+    }
   }
 }

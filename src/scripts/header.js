@@ -1,4 +1,4 @@
-// The top bar: light and dark mode, the phone menu, the progress line. Also the copy button.
+// The top bar: light and dark mode, the phone menu, the progress line.
 import { find, findAll, isLight, root } from './dom.js';
 
 const mode = find('#mode');
@@ -49,20 +49,4 @@ new ResizeObserver(showProgress).observe(document.body); // rows that open make 
 
 findAll('[data-scroll-to]').forEach((button) =>
   button.addEventListener('click', () => document.getElementById(button.dataset.scrollTo).scrollIntoView()),
-);
-
-findAll('[data-copy]').forEach((button) =>
-  button.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(button.dataset.copy);
-      button.textContent = 'Copied';
-    } catch {
-      button.textContent = 'Select it to copy';
-    }
-    button.nextElementSibling.textContent = button.textContent; // read aloud
-    setTimeout(() => {
-      button.textContent = 'Copy';
-      button.nextElementSibling.textContent = '';
-    }, 1800);
-  }),
 );
