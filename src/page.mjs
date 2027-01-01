@@ -227,7 +227,7 @@ ${each(a.groups, ({ id, title, where, rows: items, more }) =>
     more: more ? outside(contact[more[1]], more[0], 'text-link more') : '',
   }),
 )}
-<section id="press"><div class="wrap"><h2>${e(a.press.title)}</h2><p>${e(a.press.text)} ${outside(a.press.url, a.press.link, 'text-link')}</p></div></section>
+<section id="press"><div class="wrap"><h2>${e(a.press.title)}</h2><ul>${each(a.press.articles, (article) => `<li>${outside(article.url, article.name, 'text-link')}<span>${e(article.where)}</span></li>`)}</ul></div></section>
 ${nextPage('#work', 'My work')}
 ${contactSection(content)}
 </div>`;

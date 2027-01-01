@@ -1096,12 +1096,23 @@ html.plain-skills #skill-buttons button {
 #press {
   padding: clamp(70px, 11vh, 120px) 0 clamp(40px, 8vh, 80px);
 }
-#press p {
-  margin-top: 18px;
-  font-size: clamp(1.125rem, 1.55vw, 1.5rem);
+#press ul {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 24px;
+  max-width: 46em;
+}
+#press li {
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
   line-height: 1.5;
+}
+#press li span:not(.sr-only) {
+  display: block;
+  margin-top: 4px;
+  font-size: 1rem;
   color: var(--soft);
-  max-width: 34em;
 }
 
 /* 10. Small pages, short screens, other ways to look at the site ------------ */

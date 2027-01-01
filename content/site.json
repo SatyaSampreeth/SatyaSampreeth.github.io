@@ -329,9 +329,23 @@
     "schools": ["University of North Texas", "SASTRA University"],
     "press": {
       "title": "In the press",
-      "text": "India.com wrote about my work on keeping the software supply chain safe.",
-      "link": "Read the article",
-      "url": "https://www.india.com/money/establishing-trust-into-devsecops-securing-the-modern-software-supply-chain-8508793"
+      "articles": [
+        {
+          "name": "Establishing trust into DevSecOps: Securing the modern software supply chain",
+          "where": "India.com",
+          "url": "https://www.india.com/money/establishing-trust-into-devsecops-securing-the-modern-software-supply-chain-8508793"
+        },
+        {
+          "name": "From periodic reviews to continuous assurance: Bringing security governance into software delivery",
+          "where": "AI Journal",
+          "url": "https://aijourn.com/from-periodic-reviews-to-continuous-assurance-bringing-security-governance-into-software-delivery/"
+        },
+        {
+          "name": "Model Context Protocol: New possibilities for enterprise DevSecOps",
+          "where": "The Hans India",
+          "url": "https://www.thehansindia.com/business/model-context-protocol-enterprise-devsecops-ai-969023"
+        }
+      ]
     }
   }
 }
