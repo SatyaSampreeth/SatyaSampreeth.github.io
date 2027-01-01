@@ -4,7 +4,6 @@ import './projects.js';
 import './skills.js';
 import './steps.js';
 import './question.js';
-import './scanner.js';
 import { startPages } from './pages.js';
 import { startDots } from './dots/scene.js';
 

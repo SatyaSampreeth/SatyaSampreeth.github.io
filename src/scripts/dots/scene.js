@@ -1,15 +1,15 @@
 // Draws the dots on every frame. It looks at which section is on screen, picks the shape for it,
 // and moves all dots from the old shape to the new one.
-import { find, isLight, root } from '../dom.js';
+import { find, findAll, isLight, root } from '../dom.js';
 import { motion } from '../motion.js';
 import { pages } from '../pages.js';
-import { pictureOf } from '../projects.js';
+import { openPicture } from '../projects.js';
 import { question } from '../question.js';
 import { nextSkillAfter, skills } from '../skills.js';
 import { steps } from '../steps.js';
 import { DOTS, INDIA, SMALL_SCREEN, TEXAS, random, shuffle } from './kit.js';
 import { pictures } from './pictures.js';
-import { COLOURS, KIND, SKILL_NAMES, SPOTS, STEP_NAMES, TILTS, kindOf } from './settings.js';
+import { COLOURS, GATE_NAMES, KIND, SKILL_NAMES, SPOTS, STEP_NAMES, TILTS, kindOf } from './settings.js';
 import { DOT_FRAGMENT, DOT_VERTEX, SKY_FRAGMENT, SKY_VERTEX } from './shaders.js';
 import { portraitSize, portraitsReady, shapes } from './shapes.js';
 
@@ -17,7 +17,7 @@ const CAMERA = 4.2; // how far the camera is from the dots
 const ZOOM = 2.7475; // how strongly it zooms in
 const HALF_HEIGHT = CAMERA / ZOOM; // what fits on half the screen height
 const drawings = { ...shapes, ...pictures };
-const PRELOAD = ['steps', 'loop', 'racks', 'stream', 'faceLight', 'face', 'conveyor', 'branches', 'portal', 'monitor', 'swap', 'ticket', 'papers', 'card', 'hospital', 'lock', 'pipe', 'globe', 'stars', 'cap', 'badge']; // prettier-ignore
+const PRELOAD = ['steps', 'loop', 'racks', 'gate', 'faceLight', 'face', 'conveyor', 'branches', 'portal', 'monitor', 'swap', 'ticket', 'papers', 'card', 'hospital', 'lock', 'pipe', 'globe', 'stars', 'cap', 'badge']; // prettier-ignore
 
 const canvas = find('#sky');
 const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' });
@@ -77,7 +77,7 @@ const bufferOf = (shape) => {
   drawings[shape]((x, y, z, part) => {
     if (count < DOTS) dots.set([x, y, z, part], 4 * count++);
   });
-  return (buffers[shape] = createBuffer(shape === 'stream' ? dots : shuffle(dots)));
+  return (buffers[shape] = createBuffer(shuffle(dots)));
 };
 
 /** Moves a value part of the way to its goal. When motion is paused it jumps there. */
@@ -117,7 +117,7 @@ const run = () => {
       : [4.2, 0.4, 0.282, 2.18, -1.45];
     loop.size = Math.min(largest, room / tall, screen.wide ? (HALF_HEIGHT * screen.width) / screen.height / 3.1 : 1);
     loop.y = bottom + low * loop.size;
-    root.classList.toggle('plain-skills', highContrast.matches || room / tall < smallest);
+    root.classList.toggle('plain-skills', skills.asList || highContrast.matches || room / tall < smallest);
   };
   const resize = () => {
     screen.width = innerWidth;
@@ -144,13 +144,13 @@ const run = () => {
   );
 
   /** How far up the screen a section must be before its picture starts. The skills wait for their words to settle. */
-  const startsAt = ({ shape }) => innerHeight * (shape === 'loop' ? 0.2 : 0.56);
+  const startsAt = ({ shape, spot }) => innerHeight * (shape === 'loop' ? 0.2 : spot === 'faceLeft' ? 0.72 : 0.56);
 
-  /** The contact portrait waits until the words of the section before it are out of its way. */
-  const tooEarly = ({ element }) =>
-    element.classList.contains('contact') &&
-    element.getBoundingClientRect().top > innerHeight * 0.2 &&
-    scrollY + innerHeight < root.scrollHeight - 4;
+  /** A picture in a box on the page shows while enough of its box is on screen. */
+  const onScreen = (stage) => {
+    const { top, bottom, height } = stage.getBoundingClientRect();
+    return height > 0 && Math.min(bottom, innerHeight) - Math.max(top, 0) > Math.min(height, innerHeight) * 0.3;
+  };
 
   /** Which scene should be on screen now: the last section that has come up far enough. */
   const sceneNow = () => {
@@ -162,18 +162,21 @@ const run = () => {
     const { element, shape, spot = 'stars', warmth } = current;
     // when the picture would sit behind the words, show only stars
     const crowded =
-      tooEarly(current) ||
       (shape === 'loop' && root.classList.contains('plain-skills')) ||
-      (screen.low && (shape === 'stream' || (!screen.wide && shape !== 'picture')));
-    if (crowded) return { shape: 'stars', spot: 'stars', warmth, key: `stars ${element.id} ${pages.open}` };
-    if (shape !== 'picture') return { shape, spot, warmth, key: `${shape} ${spot} ${pages.open}` };
-    if (element.dataset.picture) return { shape: element.dataset.picture, stage: steps.stage, warmth, key: element.id };
-    const { picture, stage } = pictureOf(element);
-    return { shape: picture, stage, warmth, key: `${picture} ${element.id}` };
+      (screen.low && !screen.wide && shape !== 'picture');
+    const stars = { shape: 'stars', spot: 'stars', warmth, key: `stars ${pages.open}` };
+    if (crowded) return stars;
+    if (shape !== 'picture') return { shape, spot, warmth, key: `${shape} ${spot} ${pages.open}`, section: element };
+    if (element.dataset.picture) {
+      const stage = find('.stage', element);
+      return onScreen(stage) ? { shape: element.dataset.picture, stage, warmth, key: element.id } : stars;
+    }
+    const open = openPicture();
+    return open && onScreen(open.stage) ? { shape: open.picture, stage: open.stage, warmth, key: open.key } : stars;
   };
 
   /** Where a scene sits: its place [x, y, size] and how it is turned. */
-  const poseOf = ({ shape, spot, stage }, time) => {
+  const poseOf = ({ shape, spot, stage, section }, time) => {
     const { width, height, wide } = screen;
     const aspect = width / height;
     if (stage) {
@@ -199,10 +202,12 @@ const run = () => {
     let [x, y, size] = wide ? settings.wide : settings.phone;
     if (shape === 'loop') ({ x, y, size } = loop);
     const halfWidth = HALF_HEIGHT * aspect;
-    if (wide && shape === 'stream') size *= Math.max(1, halfWidth / 3);
-    else if (wide && shape !== 'stars' && shape !== 'loop') {
+    // the contact portrait belongs to its section and scrolls with it
+    if (spot === 'faceLeft') y -= ((section.getBoundingClientRect().bottom - height) / height) * 2 * HALF_HEIGHT;
+    if (wide && shape !== 'stars' && shape !== 'loop') {
       x = Math.sign(x) * Math.min(Math.abs(x), Math.max(0.55, halfWidth * 0.5));
       size *= Math.min(1, halfWidth / 2.35);
+      if (shape === 'globe') size = Math.min(size, (halfWidth - x - 0.05) / 1.26); // the line to Texas fits too
     }
     const lean = shape === 'stars' ? 0.03 : 0.09;
     const leanSideways = shape === 'stars' ? 0.03 : shape === 'loop' ? 0.1 : 0.15;
@@ -338,6 +343,14 @@ const run = () => {
       if (onSteps) pin(element, pixelOf(STEP_NAMES[i], pose));
     });
 
+    const onGate = to.shape === 'gate' && settled;
+    const places = onGate ? GATE_NAMES.map((name) => pixelOf(name, pose)) : [];
+    const lowest = Math.max(...places.map(({ y }) => y)); // all three names on one line
+    gatePins.forEach((element, i) => {
+      element.style.opacity = onGate ? 1 : 0;
+      if (onGate) pin(element, { x: places[i].x, y: lowest });
+    });
+
     const onGlobe = to.shape === 'globe' && settled;
     for (const [element, city] of cities) {
       const pixel = onGlobe && pixelOf(city.map((v) => v * 1.09), pose); // prettier-ignore
@@ -346,6 +359,7 @@ const run = () => {
       if (pixel) pin(element, pixel);
     }
   };
+  const gatePins = findAll('.gate-pin');
   const cities = [
     [find('#pin-india'), INDIA],
     [find('#pin-texas'), TEXAS],

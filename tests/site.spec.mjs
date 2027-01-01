@@ -131,12 +131,65 @@ test('light mode is remembered', { tag: '@everywhere' }, async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
 });
 
-test('the question answers back, and the scanner shows everything', async ({ page }) => {
+test('the question waits for an answer, then replies', async ({ page }) => {
   await open(page, '/#work');
+  await expect(page.locator('[data-answer][aria-pressed="true"]')).toHaveCount(0);
+  await expect(page.locator('#reply')).toContainText('Pick an answer');
   await page.getByRole('button', { name: 'No', exact: true }).click();
-  await expect(page.locator('#reply')).toContainText('not on its own');
-  await page.getByRole('button', { name: 'Scan everything' }).click();
-  await expect(page.locator('#beam')).toHaveClass(/all/);
+  await expect(page.locator('#reply')).toContainText('suggest the fix');
+});
+
+test('one project is open at a time, and none at the start', { tag: '@everywhere' }, async ({ page }) => {
+  await open(page, '/#work');
+  const opened = page.locator('.row.open');
+  await expect(opened).toHaveCount(0);
+  await page.locator('#job-platform .row button').first().click();
+  const next = page.locator('#job-payments .row button').first();
+  await next.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  const before = (await next.boundingBox()).y;
+  await next.click();
+  await expect(opened).toHaveCount(1);
+  expect(Math.abs((await next.boundingBox()).y - before)).toBeLessThan(3); // the pressed row stays in place
+  await next.click();
+  await expect(opened).toHaveCount(0);
+});
+
+test('a job on Home opens its first project', async ({ page }) => {
+  await open(page);
+  await page.locator('#summary .jobs a').nth(1).click();
+  await expect(page.locator('#job-payments .row.open')).toHaveCount(1);
+  await expect(heading(page, 'DevOps Engineer').last()).toBeInViewport();
+});
+
+test('links to other sites open in a new tab', async ({ page }) => {
+  await open(page);
+  const links = page.locator('a[href^="http"]');
+  expect(await links.count()).toBeGreaterThan(6);
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener');
+    await expect(link).toContainText('opens in a new tab');
+  }
+});
+
+test('the keyboard never lands on an invisible skill', async ({ page }) => {
+  await open(page);
+  await page.getByRole('link', { name: 'More about me' }).focus();
+  await page.keyboard.press('Tab');
+  const skill = page.locator('#skill-buttons button').first();
+  await expect(skill).toBeFocused();
+  await expect(skill).toBeInViewport();
+  await expect(skill).toHaveCSS('opacity', '1', { timeout: 1500 });
+});
+
+test('the phone menu closes when I press outside it', { tag: '@everywhere' }, async ({ page }) => {
+  await open(page);
+  const menu = page.getByRole('button', { name: 'Menu' });
+  test.skip(!(await menu.isVisible()), 'only phones have this menu');
+  await menu.click();
+  await page.mouse.click(150, 600);
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('the pause button stops everything, and is remembered', async ({ page }) => {
@@ -188,7 +241,7 @@ test('starts paused for visitors who asked for less motion', async ({ page }) =>
 test('a new page has its own title, and screen readers continue from its heading', async ({ page }) => {
   await open(page);
   await goTo(page, 'Work');
-  await expect(page).toHaveTitle('My work, S Boppudi');
+  await expect(page).toHaveTitle('My work, Satya Boppudi');
   await expect(heading(page, 'My work')).toBeFocused();
   await goTo(page, 'Contact');
   await expect(visibleContact(page).getByRole('heading', { name: "Let's talk" })).toBeFocused();

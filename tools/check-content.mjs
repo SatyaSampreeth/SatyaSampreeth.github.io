@@ -23,11 +23,12 @@ const STIFF = [
   [/!(?:\s|$)/, 'an exclamation mark'],
 ];
 const LONGEST_SENTENCE = 32; // words
+const OFFICIAL_NAMES = /AWS Certified Solutions Architect \u2013 Professional/g; // names keep their own dash
 
 /** Returns what sounds stiff in a text, with the sentence, so a person can rewrite it. */
 export const checkWriting = (text) => {
   const found = [];
-  for (const sentence of text.split(/(?<=[.!?])\s+|\n+/)) {
+  for (const sentence of text.replace(OFFICIAL_NAMES, 'certificate').split(/(?<=[.!?])\s+|\n+/)) {
     for (const [pattern, name] of STIFF) if (pattern.test(sentence)) found.push(`${name} in: "${sentence.trim()}"`);
     const words = sentence.trim().split(/\s+/).length;
     if (words > LONGEST_SENTENCE) found.push(`a sentence of ${words} words: "${sentence.trim()}"`);

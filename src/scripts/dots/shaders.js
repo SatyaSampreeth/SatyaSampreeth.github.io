@@ -99,22 +99,31 @@ vec3 animated(vec3 p, float picture, float part, out vec3 colour, out float glow
   return p;
 }
 
-/** The AI agent question: changes flow to a gate, and the answer decides what gets through. */
-vec3 stream(vec3 p, float part, out vec3 colour, out float glow) {
-  if (part > 1.5) { colour = STAR; glow = 1.; return p; } // the gate
-  float speed = .7 + .6 * fract(p.y * 43.7);
-  float h = fract(p.x + time * .055 * speed);
-  float risky = step(.5, part);
-  float stopped = mix(answer.y, max(answer.y, answer.z), risky);
-  float queue = fract(p.y * 91.3 + p.z * 17.);
-  float waiting = mix(-3.3, -.1 - queue * queue * (.35 + answer.y * 1.6), min(1., h * 1.7)) - fract(p.x * 9.) * .03;
-  float x = mix(mix(-3.3, 3.3, h), waiting, stopped);
-  float spread = .05 + .8 * smoothstep(0., 2.9, abs(x));
-  glow = smoothstep(0., .08, h) * smoothstep(1., .92, h) * (1. + risky * .8);
-  colour = mix(mix(BLUE, STAR, chance.y * .5), AMBER, smoothstep(-.02, .12, x));
-  colour = mix(colour, RED, answer.x * smoothstep(.1, 1.8, x) * .95);
-  colour = mix(colour, RED, risky);
-  return vec3(x, p.y * spread, p.z * spread * .8);
+/** The AI agent question: changes go to a gate, and the answer decides what gets through. */
+vec3 gate(vec3 p, float part, out vec3 colour, out float glow) {
+  colour = mix(BLUE, STAR, .35 + .65 * chance.y);
+  glow = .95;
+  float yes = answer.x, no = answer.y, depends = answer.z;
+  if (part < .5) return p;                                                       // the agent
+  if (part < 1.5) { colour = AMBER; glow = 1.15; return p; }                     // its eyes
+  if (part < 2.5) { colour = mix(STAR, AMBER, depends * .8); glow = 1.; return p; }
+  if (part < 3.5) { colour = RED; glow = 1.3 * no; return p; }                   // the bar
+  if (part < 4.5) { colour = mix(STAR, AMBER, depends); glow = .3 + depends; return p; } // the person
+  if (part < 5.5) {                                                              // production
+    colour = mix(mix(colour, AMBER, depends * .9), RED, yes * .55 * (.6 + .4 * sin(time * 2.5)));
+    return p;
+  }
+  if (part < 6.5) { glow = .5; return p; }
+  float id = part - 20., risky = step(.5, mod(id, 3.)) * (1. - step(1.5, mod(id, 3.)));
+  float u = fract(id / 6. + time * .055), passes = yes + depends * (1. - risky);
+  float waiting = yes + depends > .5 ? floor(id / 3.) : id;                      // place in the queue
+  vec3 queue = vec3(-.2 - waiting * .145, -.22 + sin(time * 1.3 + id) * .008, 0.);
+  queue = mix(queue, vec3(-.24 - floor(id / 3.) * .2, -.52, .2), depends * risky); // risky ones step aside
+  vec3 flow = vec3(mix(-.86, .86, u), -.22, 0.);
+  colour = mix(mix(STAR, AMBER, depends * smoothstep(-.03, .05, flow.x) * passes), RED, risky);
+  glow = mix(1., smoothstep(0., .07, u) * smoothstep(1., .93, u), passes) * (1.05 + risky * .5);
+  sizeFactor = 1.15;
+  return p + mix(queue, flow, passes);
 }
 
 /** The skills picture. Each part belongs to one skill and turns amber when that skill is chosen. */
@@ -214,7 +223,7 @@ vec3 place(vec4 dot4, float kind, mat3 turning, vec3 spot, out vec3 colour, out 
   colour = mix(BLUE, STAR, chance.y * chance.y);
   glow = .8;
 
-  if (is(kind, 2.)) p = stream(p, part, colour, glow);
+  if (is(kind, 2.)) p = gate(p, part, colour, glow);
   else if (is(kind, 3.)) { // portrait: the whole number of part is how amber, the rest is how bright
     if (part < -.5) { p.y += sin(time * .3 + chance.z * 6.3) * .05; glow = (.12 + .35 * chance.y * chance.y) * step(-1.5, part); sizeFactor = .8; }
     else {

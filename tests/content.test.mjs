@@ -67,7 +67,15 @@ test('every file the page names exists', async () => {
   const files = new Set(await readdir(new URL('../dist', import.meta.url), { recursive: true }));
   const named = [...html.matchAll(/(?:src|href)="((?:v-\w+|images)\/[^"]+)"/g)].map(([, path]) => path);
   assert.ok(named.length > 4);
-  for (const path of [...named, 'images/share.jpg', '404.html', 'robots.txt', 'sitemap.xml'])
+  for (const path of [
+    ...named,
+    'images/share.jpg',
+    'images/apple-touch-icon.png',
+    'favicon.ico',
+    '404.html',
+    'robots.txt',
+    'sitemap.xml',
+  ])
     assert.ok(files.has(path), `${path} is missing`);
 });
 

@@ -1,10 +1,10 @@
 // Where each shape sits, how it is tilted, and the colours. Change these to adjust the look.
 
 /** Shapes that need their own movement in the shader. Every other picture uses KIND.picture. */
-export const KIND = { globe: 1, stream: 2, face: 3, stars: 4, loop: 5, animated: 6, picture: 7, steps: 8 };
+export const KIND = { globe: 1, gate: 2, face: 3, stars: 4, loop: 5, animated: 6, picture: 7, steps: 8 };
 const KIND_OF_SHAPE = {
   globe: KIND.globe,
-  stream: KIND.stream,
+  gate: KIND.gate,
   face: KIND.face,
   faceLight: KIND.face,
   stars: KIND.stars,
@@ -19,15 +19,15 @@ export const kindOf = (shape) => KIND_OF_SHAPE[shape] ?? KIND.picture;
 /** Big shapes have a fixed spot on the screen: [x, y, size]. Phones get their own. */
 export const SPOTS = {
   faceRight: { wide: [1.2, -0.1, 1.13], phone: [0, -1.02, 0.6], tilt: 0, turn: -0.06, sway: 0.18 },
-  faceLeft: { wide: [-1.22, -0.1, 1.13], phone: [0, -1.06, 0.56], tilt: 0, turn: 0.1, sway: 0.18 },
+  faceLeft: { wide: [-1.22, -0.56, 1], phone: [0, -1.02, 0.54], tilt: 0, turn: 0.1, sway: 0.18 },
   loop: { wide: [0, -0.46, 0.8], phone: [0, -0.58, 0.4], tilt: 0.17, turn: 0, sway: 0.09 },
-  stream: { wide: [0, -0.9, 1], phone: [0, -0.92, 0.62], tilt: 0.06, turn: 0, sway: 0.05 },
   globe: { wide: [1.24, -0.02, 1.12], phone: [0, -0.82, 0.56], tilt: 0.36, turn: 0, sway: 0 },
   stars: { wide: [0, 0, 1], phone: [0, 0, 1], tilt: 0, turn: 0, sway: 0 },
 };
 
 /** Small pictures sit in a box on the page: [tilt, turn, size]. */
 export const TILTS = {
+  gate: [0.17, 0.2, 0.88],
   steps: [0.33, -0.34, 0.95],
   conveyor: [0, 0, 1],
   card: [0, 0, 1],
@@ -70,10 +70,16 @@ export const STEP_NAMES = [
   [0.86, -0.36, 0.32],
 ];
 
+export const GATE_NAMES = [
+  [-1.1, -0.72, 0],
+  [0, -0.72, 0],
+  [1.1, -0.72, 0],
+];
+
 /** [red, green, blue] from 0 to 1, for dark and light mode. */
 export const COLOURS = {
   BLUE: { dark: [0.46, 0.57, 1], light: [0.23, 0.3, 0.8] },
   STAR: { dark: [0.9, 0.93, 1], light: [0.05, 0.07, 0.27] },
   AMBER: { dark: [1, 0.66, 0.26], light: [0.8, 0.33, 0] },
-  RED: { dark: [1, 0.36, 0.3], light: [0.8, 0.08, 0.14] },
+  RED: { dark: [1, 0.3, 0.26], light: [0.8, 0.08, 0.14] },
 };
